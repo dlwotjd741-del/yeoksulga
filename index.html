@@ -328,6 +328,23 @@ h1,h2,summary,.form-title,.fhead,.who,.headline,.pct,.fch{letter-spacing:-0.028e
 .stars{letter-spacing:.5px}
 .score,.fscore b,.st b,.lucky b,.scn,.num,.cnt,.jl-row b{font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
 .fsub{letter-spacing:-0.02em}
+/* ===== 책장 넘기기 보기 ===== */
+.bk-toc,.bk-nav,.secbar .bk-mode{display:none}
+.secbar .bk-mode{display:inline-block}
+.book .secbar button[data-o]{display:none}
+.book .bk-toc{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.book .bk-toc::-webkit-scrollbar{display:none}
+.bk-toc button{flex:none;width:auto;margin:0;padding:6px 12px;font-size:12.5px;font-weight:600;border-radius:999px;background:#f1ebe0;color:var(--ink);white-space:nowrap;transition:background .2s,color .2s}
+.bk-toc button.on{background:#2b2118;color:#f3ead6}
+.book>details.sec{position:relative;border:1px solid var(--line);border-radius:4px 14px 14px 4px;background:linear-gradient(90deg,#efe4cf 0,#fffdf8 16px);box-shadow:inset 7px 0 10px -7px rgba(60,40,20,.25),0 6px 16px rgba(60,40,20,.1),4px 4px 0 -1px #f7f0e3,4px 4px 0 0 var(--line),8px 8px 0 -1px #f7f0e3,8px 8px 0 0 var(--line);padding:2px 16px 14px 22px;margin:0 9px 18px 0;backface-visibility:hidden;will-change:transform}
+.book>details.sec:first-of-type{border-top:1px solid var(--line)}
+.book>details.sec summary{cursor:default;font-size:18px;padding:14px 0 11px;margin-bottom:8px;border-bottom:1px dashed var(--line)}
+.book>details.sec summary::after{content:none}
+.book .bk-nav{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px;border-radius:14px;background:rgba(36,23,12,.93);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.bk-nav button{width:auto;margin:0;padding:9px 14px;font-size:14px;font-weight:700;background:#d6aa6e;color:#24170c;border-radius:10px}
+.bk-nav button:disabled{opacity:.3}
+.bk-num{flex:1;min-width:0;text-align:center;color:#f3e6cf;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-num small{display:block;font-size:10.5px;font-weight:500;color:#bfa27a;margin-top:1px}
 /* ===== 인트로 (한지와 낙관) ===== */
 #intro{position:fixed;inset:0;z-index:9999;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#fbf6ea 0,#f3ead6 55%,#e9dcc0 100%);color:#2b2118;display:flex;justify-content:center;transition:opacity .7s ease,transform .7s ease}
 #intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
@@ -1336,7 +1353,7 @@ function makeCollapsible(c, openIdx = 0){ // openIdx: 처음에 펼쳐 둘 섹�
       det.className = 'sec'; det.open = [].concat(openIdx).includes(n); // 기본: 사주 원국 펼침 (총평은 아래에서 따로 펼침)
       const sm = document.createElement('summary');
       sm.innerHTML = node.innerHTML;
-      sm.addEventListener('click', e => { e.preventDefault(); toggleSec(det); });
+      sm.addEventListener('click', e => { e.preventDefault(); if (!c.classList.contains('book')) toggleSec(det); });
       body = document.createElement('div');
       body.className = 'secbody';
       det.append(sm, body);
@@ -1358,6 +1375,83 @@ function makeCollapsible(c, openIdx = 0){ // openIdx: 처음에 펼쳐 둘 섹�
     c.appendChild(bar);
   }
   c.appendChild(frag);
+}
+
+// ===== 책장 넘기기 보기 =====
+function makeBook(c){
+  const secs = [...c.querySelectorAll(':scope > details.sec')];
+  const bar = c.querySelector(':scope > .secbar');
+  if (secs.length < 2 || !bar) return;
+  let cur = 0, busy = false, on = true;
+  try { on = localStorage.getItem('yk-view') !== 'list'; } catch(e){}
+  const title = d => d.querySelector('summary').textContent.trim();
+  const mode = document.createElement('button');
+  mode.type = 'button'; mode.className = 'bk-mode';
+  bar.prepend(mode);
+  const toc = document.createElement('div'); toc.className = 'bk-toc';
+  toc.innerHTML = secs.map((d, i) => `<button type="button" data-i="${i}">${title(d).split(/\s[·(—]|\s\(/)[0]}</button>`).join('');
+  bar.after(toc);
+  const nav = document.createElement('div'); nav.className = 'bk-nav';
+  nav.innerHTML = '<button type="button" data-d="-1" aria-label="이전 장">‹ 이전</button><span class="bk-num"></span><button type="button" data-d="1" aria-label="다음 장">다음 ›</button>';
+  c.appendChild(nav);
+  const [prev, num, next] = nav.children;
+
+  const paint = () => {
+    secs.forEach((d, i) => { d.hidden = on && i !== cur; if (on) d.open = true; });
+    [...toc.children].forEach((b, i) => b.classList.toggle('on', i === cur));
+    const t = toc.children[cur];
+    if (on && t) toc.scrollTo({left: t.offsetLeft - toc.clientWidth / 2 + t.offsetWidth / 2, behavior: 'smooth'});
+    prev.disabled = cur === 0; next.disabled = cur === secs.length - 1;
+    num.innerHTML = `${cur + 1} / ${secs.length} · ${title(secs[cur])}<small>옆으로 밀어서 넘길 수 있어요</small>`;
+    mode.textContent = on ? '☰ 목록으로 보기' : '📖 책처럼 보기';
+  };
+  const toTop = () => {
+    const y = toc.getBoundingClientRect().top;
+    if (y < 0 || y > innerHeight * .6) window.scrollTo({top: scrollY + y - 90, behavior: reduceMotion() ? 'auto' : 'smooth'});
+  };
+  const go = i => {
+    if (!on || busy || i < 0 || i >= secs.length || i === cur) return;
+    const a = secs[cur], b = secs[i], fwd = i > cur;
+    a.classList.remove('rv'); b.classList.remove('rv');
+    cur = i;
+    const done = () => { busy = false; a.style.transformOrigin = b.style.transformOrigin = ''; };
+    if (reduceMotion() || !a.animate){ paint(); toTop(); return; }
+    busy = true;
+    a.style.transformOrigin = b.style.transformOrigin = 'left center';
+    if (fwd){
+      a.animate([{transform: 'perspective(1600px) rotateY(0)', filter: 'brightness(1)'}, {transform: 'perspective(1600px) rotateY(-92deg)', filter: 'brightness(.7)'}],
+        {duration: 360, easing: 'cubic-bezier(.5,0,.75,.4)'}).onfinish = () => {
+        paint(); toTop();
+        b.animate([{opacity: .5, transform: 'translateX(10px) scale(.985)'}, {opacity: 1, transform: 'none'}], {duration: 260, easing: 'ease-out'}).onfinish = done;
+      };
+    } else {
+      a.animate([{opacity: 1}, {opacity: .5, transform: 'scale(.985)'}], {duration: 140, easing: 'ease-in'}).onfinish = () => {
+        paint(); toTop();
+        b.animate([{transform: 'perspective(1600px) rotateY(-92deg)', filter: 'brightness(.7)'}, {transform: 'perspective(1600px) rotateY(0)', filter: 'brightness(1)'}],
+          {duration: 420, easing: 'cubic-bezier(.25,.6,.3,1)'}).onfinish = done;
+      };
+    }
+  };
+  const setMode = v => {
+    on = v; c.classList.toggle('book', on);
+    try { localStorage.setItem('yk-view', on ? 'book' : 'list'); } catch(e){}
+    if (!on) secs.forEach((d, i) => { d.hidden = false; d.open = i === cur; });
+    paint();
+  };
+  mode.addEventListener('click', () => { setMode(!on); toTop(); });
+  toc.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+  nav.addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) go(cur + +b.dataset.d); });
+  let sx = 0, sy = 0, st = null;
+  c.addEventListener('touchstart', e => {
+    st = (!on || e.target.closest('.bk-toc,.bk-nav,input,select,textarea') || [...e.composedPath()].some(n => n.scrollWidth > n.clientWidth + 4 && n !== c && n.nodeType === 1 && getComputedStyle(n).overflowX !== 'visible' && getComputedStyle(n).overflowX !== 'hidden')) ? null : e.target;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, {passive: true});
+  c.addEventListener('touchend', e => {
+    if (!st) return; st = null;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) go(cur + (dx < 0 ? 1 : -1));
+  }, {passive: true});
+  setMode(on);
 }
 
 // ===== 사주 특징: 성격 · 장단점 =====
@@ -2264,6 +2358,7 @@ function run(){
     if ($('err').textContent) return;
     makeCollapsible($('result'), [0]);
     { const secs = $('result').querySelectorAll('details.sec'); if (secs.length) secs[secs.length - 1].open = true; } // 맨 뒤 총평도 펼침
+    makeBook($('result')); // 장별로 책장 넘기듯 보기
     animateIn($('result'));
     $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
   }, 1600, [P.name ? `${P.name}님의 생년월일을 확인하는 중` : '생년월일을 확인하는 중', '절기를 계산하는 중', '사주팔자를 세우는 중', '풀이를 정리하는 중']);
