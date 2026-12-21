@@ -299,6 +299,16 @@ h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-
 .schip.na{color:#c8c2b6}
 .scell .ss{width:100%;padding:5px 1px;font-size:11.5px;line-height:1.2}
 .sdash{text-align:center;color:#c8c2b6;font-size:12px;padding-top:3px}
+/* 냉정 점수 */
+.fhead{flex-wrap:wrap;gap:4px}
+.fscore{display:flex;align-items:center;gap:6px}
+.fscore b{font-size:15px;color:var(--ink)}
+.fscore em{font-style:normal;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700}
+.g5,.g4{background:#e6f3e8;color:#2d6b39}.g3{background:#f1ebe0;color:#7a5a2b}.g2,.g1{background:#fbeceb;color:#a23b30}
+.fwhy{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 2px}
+.fwhy span{font-size:11px;padding:2px 7px;border-radius:8px}
+.fwhy .up{background:#e6f3e8;color:#2d6b39}.fwhy .dn{background:#fbeceb;color:#a23b30}
+.scn{font-size:11px;color:var(--ink);margin-left:4px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -934,6 +944,81 @@ const MARRY_TIP = [
   '받는 만큼 돌려주는 마음이 중요합니다. 고마움을 자주 말로 표현하세요.'
 ];
 
+// ===== 운세 점수 (냉정 모드): 50점에서 출발해 근거별로 더하고 뺌 =====
+const GRADE = s => s >= 80 ? [5, '매우 좋음'] : s >= 64 ? [4, '좋음'] : s >= 48 ? [3, '보통'] : s >= 32 ? [2, '아쉬움'] : [1, '노력 필요'];
+
+function fortuneScores(r, a, male, dw, age){
+  const P = r.pillars, g = a.gcnt, dm = a.dmI;
+  const idx = r.noTime ? [0, 1, 2] : [0, 1, 2, 3];
+  const gOf = s => tenGod(dm, s).g;
+  const db = P[2].b;
+  const SS = allSinsal(r, dm), brC = SS.brC, has = k => SS.list.some(x => x.k === k);
+  const others = idx.filter(i => i !== 2).map(i => P[i].b);
+  const cy = new Date().getFullYear(), Y0 = ganOf(cy);
+  const inYear = grp => gOf(Y0.s) === grp || gOf(mainQi(Y0.b)) === grp;
+  const cur = dw.list.find(x => age >= x.age && age < x.age + 10);
+  const inDw = grp => !!cur && (gOf(cur.s) === grp || gOf(mainQi(cur.b)) === grp);
+  const spouse = male ? 2 : 3, child = male ? 3 : 1;
+  const sp = g[spouse], ch = g[child];
+  const dayChong = others.some(b => isChong(b, db)), dayHe = others.some(b => isHe(b, db));
+  const dayBad = brC[2].includes('원진살') || brC[2].includes('귀문관살');
+  const mk = () => { const items = []; return {items, add: (d, t) => { if (d) items.push([d, t]); }}; };
+  const fin = o => { let s = 50 + o.items.reduce((t, x) => t + x[0], 0); s = Math.max(5, Math.min(98, s)); const [st, lb] = GRADE(s); return {score: s, stars: st, label: lb, items: o.items.sort((x, y) => Math.abs(y[0]) - Math.abs(x[0]))}; };
+
+  // 연애
+  const L = mk();
+  L.add(has('도화살') ? 8 : 0, '도화');
+  L.add(has('홍염살') ? 5 : 0, '홍염');
+  L.add(sp === 0 ? -15 : sp === 1 ? 8 : sp === 2 ? 4 : -8, sp === 0 ? '이성 기운 없음' : sp >= 3 ? '이성 기운 과다' : '이성 기운 적당');
+  L.add(dayChong ? -8 : 0, '일지 충');
+  L.add(dayHe ? 5 : 0, '일지 합');
+  L.add(dayBad ? -5 : 0, '일지 원진·귀문');
+  L.add(male && g[0] >= 3 ? -8 : 0, '비겁 과다(경쟁)');
+  L.add(!male && g[1] >= 3 ? -8 : 0, '식상 과다(관성 극)');
+  L.add(has('고신살') || has('과숙살') ? -6 : 0, '고신·과숙');
+  L.add(inYear(spouse) ? 8 : 0, '올해 이성운');
+  L.add(isChong(Y0.b, db) ? -10 : isHe(Y0.b, db) ? 5 : 0, isChong(Y0.b, db) ? '올해 일지 충' : '올해 일지 합');
+
+  // 재물
+  const W = mk();
+  W.add(g[2] === 0 ? -15 : g[2] <= 2 ? 5 : (a.strength === '신약' ? -10 : 5), g[2] === 0 ? '재성 없음' : g[2] <= 2 ? '재성 적당' : a.strength === '신약' ? '재다신약' : '재성 풍부');
+  W.add(g[1] >= 1 && g[2] >= 1 ? 6 : 0, '식상생재');
+  W.add(g[0] >= 3 && g[2] >= 1 ? -10 : 0, '군겁쟁재');
+  W.add(a.strength === '신강' ? 4 : a.strength === '신약' ? -4 : 0, a.strength === '신강' ? '신강' : '신약');
+  W.add(inYear(2) ? 8 : inYear(1) ? 4 : inYear(0) ? -8 : 0, inYear(2) ? '올해 재성' : inYear(1) ? '올해 식상' : '올해 비겁');
+  W.add(inDw(2) ? 5 : inDw(0) ? -5 : 0, inDw(2) ? '대운 재성' : '대운 비겁');
+  W.add(has('건록') || has('암록') || has('금여록') ? 4 : 0, '녹(祿)');
+
+  // 결혼
+  const M = mk();
+  M.add(sp === 0 ? -12 : sp === 1 ? 12 : sp === 2 ? 6 : -8, sp === 0 ? '배우자성 없음' : sp >= 3 ? '배우자성 과다' : '배우자성 적당');
+  M.add(gOf(mainQi(db)) === spouse ? 8 : 0, '일지에 배우자성');
+  M.add(male && gOf(mainQi(db)) === 0 ? -5 : 0, '일지 비겁');
+  M.add(!male && gOf(mainQi(db)) === 1 ? -5 : 0, '일지 상관·식신');
+  M.add(dayChong ? -10 : 0, '일지 충');
+  M.add(dayHe ? 6 : 0, '일지 합');
+  M.add(dayBad ? -6 : 0, '일지 원진·귀문');
+  M.add(male && g[0] >= 3 ? -8 : 0, '비겁 과다');
+  M.add(!male && g[1] >= 3 ? -8 : 0, '식상 과다');
+  M.add(has('고신살') || has('과숙살') ? -6 : 0, '고신·과숙');
+  let sig = 0; for (let Y = cy; Y < cy + 10; Y++){ const G = ganOf(Y); if (gOf(G.s) === spouse || isHe(G.b, db)) sig++; }
+  M.add(sig === 0 ? -5 : 0, '10년 내 결혼 신호 약함');
+
+  // 자녀
+  const C = mk();
+  C.add(ch === 0 ? -12 : ch === 1 ? 8 : ch === 2 ? 4 : -6, ch === 0 ? '자녀성 없음' : ch >= 3 ? '자녀성 과다' : '자녀성 적당');
+  if (!r.noTime){
+    const hp = P[3];
+    C.add(gOf(hp.s) === child || gOf(mainQi(hp.b)) === child ? 8 : 0, '시주에 자녀성');
+    C.add(isChong(hp.b, db) ? -10 : (isHe(hp.b, db) || isSanhe(hp.b, db)) ? 5 : 0, isChong(hp.b, db) ? '시지·일지 충' : '시지·일지 합');
+    C.add(brC[3].includes('공망') ? -8 : 0, '시지 공망');
+  }
+  C.add(!male && g[4] >= 3 ? -8 : 0, '인성 과다(식상 극)');
+  C.add(male && g[1] >= 3 ? -8 : 0, '식상 과다(관성 극)');
+
+  return {l: fin(L), w: fin(W), m: fin(M), c: fin(C)};
+}
+
 function fortuneHtml(r, a, male, dw, age){
   const [yp, mp, dp, hp] = r.pillars;
   const g = a.gcnt;
@@ -1047,19 +1132,21 @@ function fortuneHtml(r, a, male, dw, age){
   }
   const cYear = kids.length ? `앞으로 10년 중 자녀와 관련된 기쁜 소식이나 새 인연이 들기 쉬운 해는 <b>${kids.join(', ')}</b>입니다.` : '앞으로 10년 안에 자녀 관련 신호가 두드러지는 해는 적은 편입니다.';
 
-  const box = (icon, title, n, items, foot) => `
+  const SC = fortuneScores(r, a, male, dw, age);
+  const box = (icon, title, sc, items, foot) => `
     <div class="fbox">
-      <div class="fhead"><span>${icon} ${title}</span><span class="stars" aria-label="5점 만점에 ${Math.max(1, Math.min(5, n))}점">${stars(n)}</span></div>
+      <div class="fhead"><span>${icon} ${title}</span><span class="fscore"><span class="stars" aria-label="5점 만점에 ${sc.stars}점">${stars(sc.stars)}</span><b>${sc.score}점</b><em class="g${sc.stars}">${sc.label}</em></span></div>
+      <div class="fwhy">${sc.items.map(([d, t]) => `<span class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : ''}${d} ${t}</span>`).join('')}</div>
       ${items.map(([h, t]) => `<div class="fsub">${h}</div><div class="txt">${t}</div>`).join('')}
       <div class="fyear">${foot}</div>
     </div>`;
   return `
     <h2>연애 · 재물 · 결혼 · 자녀운</h2>
-    ${(LAST_FORTUNE = {l, w, m, c}, '')}${box('💕', '연애운', l, lt, yl(Y0, loveYear(Y0)) + yl(Y1, loveYear(Y1)))}
-    ${box('💰', '재물운', w, wt, yl(Y0, WEALTH_YEAR[gOf(Y0.s)]) + yl(Y1, WEALTH_YEAR[gOf(Y1.s)]))}
-    ${box('💍', '결혼운', m, mt, `<b>결혼 시기</b> ${mYear}`)}
-    ${box('👶', '자녀운', c, ct, `<b>자녀 시기</b> ${cYear}`)}
-    <div class="note">별점은 원국과 올해·현재 대운의 흐름을 함께 본 간이 판정입니다. 남자는 재성을 이성·배우자, 관성을 자녀로 보고, 여자는 관성을 이성·배우자, 식상을 자녀로 봅니다.</div>`;
+    ${(LAST_FORTUNE = {l: SC.l.stars, w: SC.w.stars, m: SC.m.stars, c: SC.c.stars, sc: SC}, '')}${box('💕', '연애운', SC.l, lt, yl(Y0, loveYear(Y0)) + yl(Y1, loveYear(Y1)))}
+    ${box('💰', '재물운', SC.w, wt, yl(Y0, WEALTH_YEAR[gOf(Y0.s)]) + yl(Y1, WEALTH_YEAR[gOf(Y1.s)]))}
+    ${box('💍', '결혼운', SC.m, mt, `<b>결혼 시기</b> ${mYear}`)}
+    ${box('👶', '자녀운', SC.c, ct, `<b>자녀 시기</b> ${cYear}`)}
+    <div class="note">점수는 50점에서 출발해 사주 구조와 올해·현재 대운의 흐름에 따라 냉정하게 더하고 뺀 간이 점수입니다. 80점 이상 ★5 · 64점 이상 ★4 · 48점 이상 ★3 · 32점 이상 ★2. 남자는 재성을 이성·배우자, 관성을 자녀로 보고, 여자는 관성을 이성·배우자, 식상을 자녀로 봅니다.</div>`;
 }
 
 // ===== 부족한 기운 · 채우는 법 =====
@@ -1484,7 +1571,7 @@ function summaryHtml(r, a, male, dw, age, name){
   if (nxt) nowParts.push(`다음 대운은 만 ${nxt.age}세(${new Date().getFullYear() + (nxt.age - age)}년 무렵)에 <b>${STEMS[nxt.s][0]}${BRANCHES[nxt.b][0]}(${STEMS[nxt.s][1]}${BRANCHES[nxt.b][1]})</b>${josaRo(STEMS[nxt.s][0] + BRANCHES[nxt.b][0])} 바뀌며, ${GROUP_TEXT[gOf(nxt.s)][0]}의 주제로 무게중심이 옮겨 갑니다.`);
 
   // 6) 분야별 한눈에
-  const rows = [['💕 연애', F.l], ['💰 재물', F.w], ['💍 결혼', F.m], ['👶 자녀', F.c]];
+  const rows = [['💕 연애', F.l, F.sc && F.sc.l.score], ['💰 재물', F.w, F.sc && F.sc.w.score], ['💍 결혼', F.m, F.sc && F.sc.m.score], ['👶 자녀', F.c, F.sc && F.sc.c.score]];
   const best = rows.reduce((b, x) => x[1] > b[1] ? x : b);
   const worst = rows.reduce((b, x) => x[1] < b[1] ? x : b);
 
@@ -1523,7 +1610,7 @@ function summaryHtml(r, a, male, dw, age, name){
     ${nowParts.map(t => `<div class="txt">${t}</div>`).join('')}
 
     <div class="fsub">분야별 한눈에</div>
-    <div class="score4">${rows.map(([k, v]) => `<div><span>${k}</span><b class="stars">${stars(v)}</b></div>`).join('')}</div>
+    <div class="score4">${rows.map(([k, v, sc]) => `<div><span>${k}</span><b class="stars">${stars(v)}${sc != null ? `<small class="scn">${sc}점</small>` : ''}</b></div>`).join('')}</div>
     <div class="txt">${best[0].slice(3)}운이 가장 밝고${best[0] === worst[0] ? '' : `, ${worst[0].slice(3)}운은 상대적으로 공을 더 들여야 하는 분야`}입니다. 자세한 내용은 아래 "연애 · 재물 · 결혼 · 자녀운"에서 볼 수 있습니다.</div>
 
     ${pts.length ? `<div class="fsub">눈여겨볼 신살</div>${pts.map(t => `<div class="txt">· ${t}</div>`).join('')}` : ''}
