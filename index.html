@@ -71,6 +71,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .seun{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
 .seun.now{border-color:var(--accent);background:#fbf3e6}
 .seun .yh{font-weight:700;font-size:15px}
+.sj-now{margin:12px 0 4px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#fffdf8;font-size:14.5px;line-height:1.7}
+.sj-now.on{border-color:var(--seal,#b3261e);background:#fbefe9}
 .score{font-size:40px;font-weight:800;color:var(--accent);text-align:center;margin:6px 0 2px}
 .mini{display:flex;gap:6px;justify-content:center;font-size:20px;font-weight:700;margin:6px 0}
 .disc{font-size:12px;color:var(--muted)}
@@ -953,6 +955,47 @@ function seunHtml(r, dmI){
     </div>`;
   }
   return out + '<div class="note">세운은 입춘(2월 4일 무렵)부터 바뀝니다.</div>';
+}
+
+// ===== 삼재 (띠 기준, 입춘으로 해가 바뀜) =====
+const TTI = ['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];
+const SAMJAE_START = [2, 11, 8, 5]; // 띠 삼합(b%4)별 삼재 첫해 지지: 申子辰→寅, 巳酉丑→亥, 寅午戌→申, 亥卯未→巳
+const SAMJAE_STAGE = [
+  ['들삼재', '삼재가 들어오는 해', '새로 벌이는 일, 큰 계약이나 무리한 투자는 한 번 더 따져 보는 것이 좋습니다. 이사·이직처럼 큰 변화는 충분히 준비한 뒤 움직이세요.'],
+  ['눌삼재', '삼재가 머무는 해', '건강과 인간관계에서 피로가 쌓이기 쉬운 시기입니다. 새로 넓히기보다 가진 것을 지키고, 몸과 마음을 돌보는 데 힘을 쓰세요.'],
+  ['날삼재', '삼재가 나가는 해', '흐름이 풀려 가는 해입니다. 마무리하지 못한 일을 정리하고, 서두르지 않으면 다음 3년을 위한 준비를 하기 좋습니다.']
+];
+function samjaeHtml(r, age){
+  const yb = r.pillars[0].b, cy = new Date().getFullYear();
+  const st = SAMJAE_START[yb % 4];
+  const grp = [0, 1, 2, 3].map(k => (yb % 4) + k * 4).filter(b => b < 12);
+  const sy = [0, 1, 2].map(k => (st + k) % 12);
+  const yearB = Y => ((Y - 4) % 12 + 12) % 12;
+  const stageOf = Y => sy.indexOf(yearB(Y));
+  // 지금 진행 중이거나 다가오는 삼재의 첫해
+  let start = cy; while (stageOf(start) !== 0) start--;
+  if (start + 2 < cy) { start = cy; while (stageOf(start) !== 0) start++; }
+  const now = stageOf(cy);
+  const ageAt = Y => age + (Y - cy);
+  const gj = Y => { const g = ganOf(Y); return `<span style="color:${EL_COLOR[STEMS[g.s][2]]}">${STEMS[g.s][1]}</span><span style="color:${EL_COLOR[BRANCHES[g.b][2]]}">${BRANCHES[g.b][1]}</span>`; };
+  const head = now >= 0
+    ? `<div class="sj-now on"><b>${cy}년은 ${SAMJAE_STAGE[now][0]}</b>입니다. ${SAMJAE_STAGE[now][1]}로, ${start}년부터 ${start + 2}년까지 이어지는 삼재의 ${now + 1}번째 해입니다.</div>`
+    : `<div class="sj-now">${cy}년은 <b>삼재가 아닙니다.</b> 다음 삼재는 <b>${start}년부터 ${start + 2}년까지</b>(만 ${ageAt(start)}~${ageAt(start + 2)}세 무렵)입니다.</div>`;
+  let rows = '';
+  for (let k = 0; k < 3; k++){
+    const Y = start + k, [nm, sub, tip] = SAMJAE_STAGE[k];
+    rows += `<div class="seun ${Y === cy ? 'now' : ''}"><div class="yh">${Y}년 ${gj(Y)} <span class="tag">${nm}</span><span class="tag">${TTI[yearB(Y)]}해</span></div>
+      <div class="txt"><b>${sub}</b> · ${tip}</div></div>`;
+  }
+  const after = start + 12;
+  return `<div class="txt"><b>삼재(三災)</b>는 태어난 해의 띠를 기준으로 12년마다 한 번씩 돌아오는 3년의 조심 시기입니다. 들어오는 해(들삼재), 머무는 해(눌삼재), 나가는 해(날삼재) 순서로 지나갑니다.</div>
+    <div class="txt">${TTI[yb]}띠는 ${grp.map(b => TTI[b]).join('·')}띠와 같은 무리로, <b>${sy.map(b => TTI[b]).join('·')}띠 해(${sy.map(b => BRANCHES[b][1]).join('·')}년)</b>가 삼재입니다.</div>
+    ${head}
+    <div class="fsub">${now >= 0 ? '지금 지나는 삼재' : '다가오는 삼재'}</div>
+    ${rows}
+    <div class="txt">그다음 삼재는 ${after}년부터 ${after + 2}년까지입니다.</div>
+    <div class="txt">삼재라고 나쁜 일만 생기는 것은 아닙니다. 사주에 따라 이 시기에 오히려 기회를 잡는 경우도 있어 '복삼재'라고 부르기도 합니다. 겁먹기보다 평소보다 한 번 더 점검하는 시기로 삼으세요.</div>
+    <div class="note">띠는 입춘(2월 4일 무렵)을 기준으로 정했고, 삼재 해도 입춘부터 바뀝니다. 삼재는 전통 민속 신앙에서 나온 개념이니 재미로 참고하세요.</div>`;
 }
 
 // 궁합 점수 (100점 만점)
@@ -2128,6 +2171,10 @@ function renderResult(r, male, y, mo, d, corr, calText, name){
     <hr>
     <h2>세운 (올해와 앞으로 2년)</h2>
     ${seunHtml(r, a.dmI)}
+
+    <hr>
+    <h2>삼재 (三災)</h2>
+    ${samjaeHtml(r, age)}
 
     <hr>
     <h2>십신 분포</h2>
