@@ -381,6 +381,11 @@ button{background:var(--btn);color:#f6eedc}
 .bk-nav button{background:#f3ead6;color:var(--btn)}
 .share .copy{background:#ece2cf;color:var(--ink)}
 input[type=radio],input[type=checkbox]{accent-color:var(--btn)}
+/* 스크롤하면 아래에서 미끄러지듯 등장 */
+.slide{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.slide.in{opacity:1;transform:none}
+.bk-flip .slide{opacity:1!important;transform:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.slide{opacity:1;transform:none;transition:none}}
 /* ===== 인트로 (한지와 낙관) ===== */
 #intro{position:fixed;inset:0;z-index:9999;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#fbf6ea 0,#f3ead6 55%,#e9dcc0 100%);color:#2b2118;display:flex;justify-content:center;transition:opacity .7s ease,transform .7s ease}
 #intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
@@ -1399,6 +1404,23 @@ function makeCollapsible(c, openIdx = 0){ // openIdx: 처음에 펼쳐 둘 섹�
   c.appendChild(frag);
 }
 
+// ===== 스크롤 슬라이드 등장 =====
+const slideObs = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+  let k = 0;
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.style.transitionDelay = Math.min(k++ * 0.07, 0.35) + 's';
+    e.target.classList.add('in');
+    slideObs.unobserve(e.target);
+  });
+}, {rootMargin: '0px 0px -8% 0px', threshold: 0}) : null;
+function slideIn(root, sel = '.secbody > *, .secbody .fbox, .secbody .seun'){
+  if (!slideObs || reduceMotion()) return;
+  root.querySelectorAll(sel).forEach(el => {
+    if (el.classList.contains('slide')) return;
+    el.classList.add('slide'); slideObs.observe(el);
+  });
+}
 // ===== 책장 넘기기 보기 =====
 function makeBook(c){
   const secs = [...c.querySelectorAll(':scope > details.sec')];
@@ -2434,6 +2456,7 @@ function run(){
     makeCollapsible($('result'), [0]);
     { const secs = $('result').querySelectorAll('details.sec'); if (secs.length) secs[secs.length - 1].open = true; } // 맨 뒤 총평도 펼침
     makeBook($('result')); // 장별로 책장 넘기듯 보기
+    slideIn($('result'));
     animateIn($('result'));
     $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
   }, 1600, [P.name ? `${P.name}님의 생년월일을 확인하는 중` : '생년월일을 확인하는 중', '절기를 계산하는 중', '사주팔자를 세우는 중', '풀이를 정리하는 중']);
@@ -2446,6 +2469,7 @@ function runGung(){
   withLoading(() => {
     runGungNow();
     const g = $('gungResult');
+    slideIn(g, ':scope > *:not(.score)');
     animateIn(g);
     const sc = g.querySelector('.score');
     if (sc) countUp(sc, parseInt(sc.textContent));
