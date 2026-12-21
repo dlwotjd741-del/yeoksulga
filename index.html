@@ -1424,6 +1424,7 @@ function runNow(){
   if (P.calText.startsWith('음력')) track('lunar', '음력 입력');
   if (P.noTime) track('notime', '시간 모름');
   unfoldAt = window.scrollY;
+  editing = false;
   $('result').style.display = 'block';
   $('result').innerHTML = renderResult(r, P.male, y, mo, d, corr, P.calText, P.name);
   $('gungCard').style.display = 'block';
@@ -1932,6 +1933,7 @@ function toggleSec(det, open = !det.open){
 
 // 입력 카드: 결과를 본 뒤 아래로 내리면 요약 바로 접힘
 let formFolded = false, foldBusy = false, unfoldAt = 0, lastY = 0;
+let editing = false; // '수정'으로 펼친 뒤에는 다시 계산할 때까지 자동 접기를 멈춤
 
 function formSummary(P, r){
   let t = '시간 모름';
@@ -1988,13 +1990,14 @@ function unfoldForm(){
     body.style.height = ''; body.style.opacity = ''; body.style.overflow = '';
     formFolded = false; foldBusy = false;
     unfoldAt = window.scrollY;
+    editing = true;
   });
 }
 
 window.addEventListener('scroll', () => {
   const y = window.scrollY;
   // 결과가 있고, 아래로 내리는 중이며, 펼친 위치보다 충분히 내려갔을 때 접기
-  if (ME && !formFolded && !foldBusy && y > lastY && y > unfoldAt + 60) foldForm();
+  if (ME && !editing && !formFolded && !foldBusy && y > lastY && y > unfoldAt + 60) foldForm();
   if (y < unfoldAt) unfoldAt = y;
   lastY = y;
 }, {passive: true});
