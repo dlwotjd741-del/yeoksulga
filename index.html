@@ -237,6 +237,35 @@ h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-
 .score4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0}
 .score4 div{border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
 .closing{margin:12px 0 4px;padding:12px 14px;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;line-height:1.75}
+/* 첫 화면 */
+.hero{position:relative;overflow:hidden;margin:-20px -16px 18px;padding:34px 20px 30px;min-height:240px;border-radius:0 0 26px 26px;
+  background:radial-gradient(circle at 80% 35%,#4a3018 0,#24170c 55%,#150d07 100%);color:#f4e9d8;box-shadow:0 10px 30px rgba(40,25,10,.25)}
+.hero-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#f6e3bd;opacity:.2;animation:twinkle var(--d) ease-in-out var(--w) infinite}
+@keyframes twinkle{50%{opacity:.95;transform:scale(1.6)}}
+.hero-orbit{position:absolute;right:-48px;top:50%;width:210px;height:210px;margin-top:-105px;animation:heroIn 1s .2s ease-out both}
+.ho-ring{position:absolute;inset:22px;border:1.5px dashed rgba(214,170,110,.35);border-radius:50%}
+.ho-spin{position:absolute;inset:0;animation:spin 18s linear infinite}
+.ho-spin span{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;color:#fff;font-size:16px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4);transform:rotate(calc(var(--i)*72deg)) translateY(-82px) rotate(calc(var(--i)*-72deg))}
+.ho-spin b{display:inline-block;animation:spin 18s linear infinite reverse}
+.ho-yin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px;color:#d6aa6e;animation:pulse 3s ease-in-out infinite;text-shadow:0 0 24px rgba(214,170,110,.45)}
+.hero-txt{position:relative;max-width:60%}
+.hero-sub{font-size:12px;letter-spacing:4px;color:#d6aa6e;animation:heroUp .7s .1s ease-out both}
+.hero h1{margin:8px 0 10px;font-size:38px;font-weight:900;letter-spacing:2px;line-height:1.1;cursor:default;
+  background:linear-gradient(100deg,#f4e9d8 0%,#f4e9d8 40%,#ffd48a 50%,#f4e9d8 60%,#f4e9d8 100%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:heroUp .7s .25s ease-out both,shine 4.5s 1.2s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
+.hero p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#e8d8bf;animation:heroUp .7s .4s ease-out both}
+.hero-tags{display:flex;flex-wrap:wrap;gap:5px;animation:heroUp .7s .55s ease-out both}
+.hero-tags span{font-size:11px;padding:3px 9px;border-radius:12px;border:1px solid rgba(214,170,110,.5);color:#f1d9b0;background:rgba(214,170,110,.08)}
+@keyframes heroUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes heroIn{from{opacity:0;transform:scale(.7) rotate(-40deg)}to{opacity:1;transform:none}}
+#formCard{animation:heroUp .7s .7s ease-out both}
+.form-title{font-size:17px;font-weight:800;margin:0 0 4px}
+.form-title span{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
+#btn{background:linear-gradient(135deg,#a06a33,#7a4c22);box-shadow:0 6px 16px rgba(138,90,43,.35);animation:glow 2.8s ease-in-out 1.6s infinite;font-weight:700;letter-spacing:1px}
+@keyframes glow{50%{box-shadow:0 6px 24px rgba(214,150,70,.7)}}
+@media (max-width:380px){.hero h1{font-size:32px}.hero-orbit{right:-70px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -259,7 +288,20 @@ h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-
   </div>
 </div>
 <div class="wrap">
-  <h1>역술가 이씨 <small>사주 · 일주 · 신살 · 궁합</small></h1>
+  <header class="hero">
+    <div class="hero-stars" id="heroStars" aria-hidden="true"></div>
+    <div class="hero-orbit" aria-hidden="true">
+      <div class="ho-ring"></div>
+      <div class="ho-spin"><span style="--i:0;background:#3a8a4a"><b>木</b></span><span style="--i:1;background:#d6453d"><b>火</b></span><span style="--i:2;background:#b8860b"><b>土</b></span><span style="--i:3;background:#8a8f98"><b>金</b></span><span style="--i:4;background:#2f6fb5"><b>水</b></span></div>
+      <div class="ho-yin">☯</div>
+    </div>
+    <div class="hero-txt">
+      <div class="hero-sub">四柱八字 · 사주풀이</div>
+      <h1>역술가 이씨</h1>
+      <p>태어난 날과 시간에 담긴<br>나만의 이야기를 풀어 드립니다</p>
+      <div class="hero-tags"><span>일주</span><span>신살</span><span>대운</span><span>궁합</span><span>총평</span></div>
+    </div>
+  </header>
 
   <div class="card" id="formCard">
     <div class="fsum">
@@ -267,6 +309,7 @@ h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-
       <button type="button" id="fedit">✏️ 수정</button>
     </div>
     <div class="fbody" id="fbody">
+    <div class="form-title">🔮 내 사주 보기 <span>생년월일시를 알려 주세요</span></div>
     <label for="bname">이름 (선택)</label>
     <input type="text" id="bname" maxlength="20" placeholder="예: 홍길동" autocomplete="off">
 
@@ -1908,6 +1951,9 @@ function runGung(){
   }, 1300, [Q.name || ME.P.name ? `${ME.P.name || '나'}님과 ${Q.name || '상대방'}님의 사주를 세우는 중` : '두 사람의 사주를 세우는 중', '합과 충을 살피는 중', '궁합을 정리하는 중']);
 }
 
+// 첫 화면 별 반짝임
+{ const box = $('heroStars'); if (box) box.innerHTML = Array.from({length: 38}, () =>
+  `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--d:${(2 + Math.random() * 3).toFixed(1)}s;--w:${(Math.random() * 3).toFixed(1)}s"></i>`).join(''); }
 setupDatePicker(''); setupDatePicker('p');
 setupTimePicker(''); setupTimePicker('p');
 
