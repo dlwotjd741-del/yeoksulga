@@ -1033,7 +1033,7 @@ function makeCollapsible(c, openIdx = 0){ // openIdx: 처음에 펼쳐 둘 섹�
     if (node.nodeType === 1 && node.tagName === 'HR') return;
     if (node.nodeType === 1 && node.tagName === 'H2'){
       const det = document.createElement('details');
-      det.className = 'sec'; det.open = [].concat(openIdx).includes(n); // 기본: 사주 원국·총평 펼침
+      det.className = 'sec'; det.open = [].concat(openIdx).includes(n); // 기본: 사주 원국 펼침 (총평은 아래에서 따로 펼침)
       const sm = document.createElement('summary');
       sm.innerHTML = node.innerHTML;
       sm.addEventListener('click', e => { e.preventDefault(); toggleSec(det); });
@@ -1540,9 +1540,6 @@ function renderResult(r, male, y, mo, d, corr, calText, name){
     </div>
 
     <hr>
-    ${summaryPart}
-
-    <hr>
     <h2>타고난 성격 · ${dm[1]}(${dm[0]}${dm[2]}) — ${dt.img}</h2>
     <div class="txt">${dt.body}</div>
     <div>
@@ -1587,6 +1584,9 @@ function renderResult(r, male, y, mo, d, corr, calText, name){
     <div class="dw">${dwCells}</div>
     <div class="txt">${curText}</div>
     <div class="note">대운수는 출생부터 ${dw.forward ? '다음' : '지난'} 절입까지 ${dw.days.toFixed(1)}일 ÷ 3으로 계산했습니다. 나이는 만 나이 기준입니다.</div>
+
+    <hr>
+    ${summaryPart}
   `;
 }
 
@@ -1886,7 +1886,8 @@ function run(){
   withLoading(() => {
     runNow();
     if ($('err').textContent) return;
-    makeCollapsible($('result'), [0, 1]);
+    makeCollapsible($('result'), [0]);
+    { const secs = $('result').querySelectorAll('details.sec'); if (secs.length) secs[secs.length - 1].open = true; } // 맨 뒤 총평도 펼침
     animateIn($('result'));
     $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
   }, 1600, [P.name ? `${P.name}님의 생년월일을 확인하는 중` : '생년월일을 확인하는 중', '절기를 계산하는 중', '사주팔자를 세우는 중', '풀이를 정리하는 중']);
