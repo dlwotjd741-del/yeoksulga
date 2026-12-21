@@ -360,6 +360,27 @@ html,body{overflow-x:clip;overscroll-behavior-x:none}
 .bk-front .bk-shade{background:linear-gradient(to left,rgba(50,30,10,.38),rgba(50,30,10,.08) 45%,rgba(50,30,10,0) 70%)}
 .bk-back .bk-shade{background:linear-gradient(to right,rgba(50,30,10,.3),rgba(50,30,10,0) 60%)}
 .bk-under{position:absolute;z-index:4;pointer-events:none;border-radius:4px 14px 14px 4px;background:linear-gradient(to right,rgba(40,25,10,.28),rgba(40,25,10,.06) 55%,rgba(40,25,10,0));opacity:0}
+/* ===== 테마: 한지 라이트 (인트로와 통일) ===== */
+:root{--bg:#f3ead6;--card:#fffdf8;--ink:#2b2118;--muted:#7d6a55;--line:#e2d4b9;--accent:#a8321f;--btn:#2b2118;--seal:#b3261e}
+body{background:radial-gradient(ellipse at 30% 0%,#fbf6ea 0,#f3ead6 45%,#ebdfc6 100%) fixed;color:var(--ink)}
+.wrap{padding-top:calc(env(safe-area-inset-top) + 14px)}
+.card{background:var(--card);border-color:var(--line);box-shadow:0 2px 12px rgba(90,60,30,.05)}
+button{background:var(--btn);color:#f6eedc}
+.pillar,.fbox,.seun,.dw .c,.cal,.dpbtn,input[type=text],input[type=number],input[type=date],input[type=time],.row3 input,.tp select,.calhead select,.ampm button{background:#fffdf8}
+.ampm button.on,.day.on{background:var(--btn);color:#f6eedc}.day.on small{color:#e9dcc2}
+.tag,.nav,.secbar button,.day:hover,.bk-toc button{background:#ece2cf}
+.bk-toc button.on{background:var(--btn);color:#f3ead6}
+.dpbtn.set{border-color:var(--btn);color:var(--btn)}
+#formCard.folded{border-color:var(--line);box-shadow:0 6px 18px rgba(60,40,20,.12)}
+.form-title{font-family:"Noto Serif KR",serif;font-weight:900;font-size:19px;letter-spacing:.02em;cursor:default;-webkit-user-select:none;user-select:none}
+#btn{background:var(--btn);color:#f6eedc;box-shadow:0 6px 16px rgba(43,33,24,.28);font-family:"Noto Serif KR",serif;letter-spacing:.12em}
+.closing{background:var(--btn);color:#f3ead6;border-left:4px solid var(--seal)}
+#loading{background:rgba(243,234,214,.95)}
+.book details.sec summary,details.sec summary{font-family:"Noto Serif KR",serif;font-weight:900}
+.book .bk-nav{background:rgba(43,33,24,.95)}
+.bk-nav button{background:#f3ead6;color:var(--btn)}
+.share .copy{background:#ece2cf;color:var(--ink)}
+input[type=radio],input[type=checkbox]{accent-color:var(--btn)}
 /* ===== 인트로 (한지와 낙관) ===== */
 #intro{position:fixed;inset:0;z-index:9999;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#fbf6ea 0,#f3ead6 55%,#e9dcc0 100%);color:#2b2118;display:flex;justify-content:center;transition:opacity .7s ease,transform .7s ease}
 #intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
@@ -476,20 +497,6 @@ body.intro-on{overflow:hidden}
   </div>
 </div>
 <div class="wrap">
-  <header class="hero">
-    <div class="hero-stars" id="heroStars" aria-hidden="true"></div>
-    <div class="hero-orbit" aria-hidden="true">
-      <div class="ho-ring"></div>
-      <div class="ho-spin"><span style="--i:0;background:#3a8a4a"><b>木</b></span><span style="--i:1;background:#d6453d"><b>火</b></span><span style="--i:2;background:#b8860b"><b>土</b></span><span style="--i:3;background:#8a8f98"><b>金</b></span><span style="--i:4;background:#2f6fb5"><b>水</b></span></div>
-      <div class="ho-yin">☯</div>
-    </div>
-    <div class="hero-txt">
-      <div class="hero-sub">四柱八字 · 사주풀이</div>
-      <h1>역술가 이씨</h1>
-      <p>태어난 날과 시간에 담긴<br>나만의 이야기를 풀어 드립니다</p>
-      <div class="hero-tags"><span>일주</span><span>신살</span><span>대운</span><span>궁합</span><span>총평</span></div>
-    </div>
-  </header>
 
   <div class="card" id="formCard">
     <div class="fsum">
@@ -497,7 +504,7 @@ body.intro-on{overflow:hidden}
       <button type="button" id="fedit">✏️ 수정</button>
     </div>
     <div class="fbody" id="fbody">
-    <div class="form-title">🔮 내 사주 보기 <span>생년월일시를 알려 주세요</span></div>
+    <div class="form-title">내 사주 보기 <span>생년월일시를 알려 주세요</span></div>
     <label for="bname">이름 (선택)</label>
     <input type="text" id="bname" maxlength="20" placeholder="예: 홍길동" autocomplete="off">
 
@@ -2682,9 +2689,9 @@ async function loadAdmin(){
   $('admOut').addEventListener('click', () => { try { sessionStorage.removeItem('yk-admin'); } catch (e) {} closeAdmin(); });
 }
 
-// 관리자 화면 여는 법: 주소 끝에 #admin, 또는 제목을 빠르게 5번 누르기
+// 관리자 화면 여는 법: 주소 끝에 #admin, 또는 '내 사주 보기' 제목을 빠르게 5번 누르기
 let titleTaps = [];
-document.querySelector('h1').addEventListener('click', () => {
+document.querySelector('.form-title').addEventListener('click', () => {
   const now = Date.now();
   titleTaps = titleTaps.filter(t => now - t < 2500).concat(now);
   if (titleTaps.length >= 5){ titleTaps = []; openAdmin(); }
