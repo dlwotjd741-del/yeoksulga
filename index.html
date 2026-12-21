@@ -214,7 +214,10 @@ h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-
 .admbtns{display:flex;gap:6px}.admbtns button{margin-top:10px}
 .admbtns .ghost{background:#f1ebe0;color:var(--ink)}
 /* 운세 상세 */
-.fsub{font-size:12px;font-weight:700;color:var(--accent);margin:8px 0 -2px}
+.fsub{font-size:15px;font-weight:800;color:var(--ink);margin:20px 0 8px;padding:7px 12px;border-left:4px solid var(--accent);background:linear-gradient(90deg,#f3e8d6,rgba(243,232,214,0));border-radius:0 8px 8px 0;letter-spacing:.2px}
+.fsub::before{content:'◆';color:var(--accent);font-size:10px;margin-right:6px;vertical-align:2px}
+.fbox .fsub,.jh-body .fsub{font-size:13px;margin:12px 0 4px;padding:4px 10px;border-left-width:3px}
+.fbox .fsub::before,.jh-body .fsub::before{content:none}
 .fyear div{margin:2px 0}
 /* 부족한 기운 */
 .lucky{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}
