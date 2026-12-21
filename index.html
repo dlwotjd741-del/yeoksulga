@@ -213,6 +213,21 @@ h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-
 .sexbar div:first-child{background:#2f6fb5}.sexbar div:last-child{flex:1;background:#d6453d;justify-content:flex-end}
 .admbtns{display:flex;gap:6px}.admbtns button{margin-top:10px}
 .admbtns .ghost{background:#f1ebe0;color:var(--ink)}
+/* 운세 상세 */
+.fsub{font-size:12px;font-weight:700;color:var(--accent);margin:8px 0 -2px}
+.fyear div{margin:2px 0}
+/* 부족한 기운 */
+.lucky{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}
+.lucky div{background:#fbf3e6;border-radius:10px;padding:8px 4px;text-align:center}
+.lucky span{display:block;font-size:11px;color:var(--muted)}
+.lucky b{font-size:16px;color:var(--accent)}
+.fill-card{border:1px solid var(--line);border-left:5px solid var(--ec);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fff}
+.fch{display:flex;align-items:center;gap:6px;font-size:15px;flex-wrap:wrap}
+.fce{width:28px;height:28px;border-radius:50%;background:var(--ec);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.fc{background:#faf8f4;border-radius:8px;padding:6px 8px;font-size:13px;line-height:1.5}
+.fc span{display:block;font-size:11px;color:var(--muted)}
+.fc:nth-child(n+7){grid-column:1/-1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -744,81 +759,260 @@ const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; retur
 const stars = n => { n = Math.max(1, Math.min(5, n)); return '★'.repeat(n) + '☆'.repeat(5 - n); };
 const ganOf = Y => ({s: ((Y - 4) % 10 + 10) % 10, b: ((Y - 4) % 12 + 12) % 12});
 
+// ===== 연애 · 재물 · 결혼 · 자녀운 =====
+const LOVE_STYLE = [
+  '좋아하면 망설이지 않고 직진합니다. 관계를 이끄는 쪽이 편하고 상대를 지켜 주려는 마음이 큽니다. 다만 내 방식대로 끌고 가려 할 때 상대가 답답함을 느낄 수 있으니, 결정을 함께 내리는 습관을 들이세요.',
+  '상대에게 맞춰 주는 다정한 연애를 합니다. 분위기와 대화를 중요하게 여기고 작은 표현에도 크게 감동합니다. 서운한 마음을 말하지 않고 쌓아 두면 한 번에 멀어질 수 있으니 그때그때 이야기하세요.',
+  '감정을 숨기지 않는 뜨거운 연애를 합니다. 함께 있으면 즐겁고 기념일과 이벤트도 잘 챙깁니다. 처음의 열기가 식는 시기에 관심이 다른 곳으로 옮겨 가지 않도록, 일상의 소소한 즐거움을 함께 만들어 가세요.',
+  '은은하게 오래 타는 촛불 같은 연애를 합니다. 상대의 작은 변화도 알아채고 세심하게 챙깁니다. 상처를 받으면 겉으로 티 내지 않고 혼자 앓는 편이라, 믿을 수 있는 상대에게는 속마음을 꺼내 보세요.',
+  '믿음직한 버팀목 같은 연애를 합니다. 말보다 행동으로 마음을 보여 주고 한 번 정하면 쉽게 변하지 않습니다. 표현이 적어 무심해 보일 수 있으니 고마움과 애정을 말로도 전해 주세요.',
+  '현실적이고 헌신적인 연애를 합니다. 상대의 생활을 살뜰히 챙기며 안정감을 줍니다. 걱정이 앞서 상대를 챙기는 것이 간섭처럼 느껴지지 않도록, 믿고 맡기는 여유를 가지세요.',
+  '의리 있고 화끈한 연애를 합니다. 좋고 싫음이 분명하고 약속을 무엇보다 중요하게 여깁니다. 직설적인 말이 상처가 되지 않도록, 맞는 말이라도 부드러운 표현을 곁들이세요.',
+  '기준이 높고 섬세한 연애를 합니다. 분위기와 디테일을 중요하게 여기고 상대도 나를 존중해 주길 바랍니다. 작은 실수에 크게 실망하지 않도록, 완벽함보다 진심을 보려고 해 보세요.',
+  '자유롭고 마음이 넓은 연애를 합니다. 상대를 구속하지 않고 대화가 잘 통하는 사람에게 끌립니다. 속마음을 잘 드러내지 않아 상대가 불안해할 수 있으니, 가끔은 먼저 마음을 확인시켜 주세요.',
+  '감성적이고 배려 깊은 연애를 합니다. 상대의 마음을 잘 읽고 조용히 곁을 지킵니다. 혼자 상상하며 걱정을 키우기 쉬우니, 궁금한 것은 직접 물어보는 편이 관계를 편하게 만듭니다.'
+];
+const IDEAL = [
+  '친구처럼 편하고 대등한 사람, 취미와 가치관이 비슷한 사람에게 끌립니다.',
+  '유머 있고 표현이 풍부한 사람, 함께 있으면 웃음이 끊이지 않는 사람에게 끌립니다.',
+  '현실 감각과 생활력이 있는 사람, 자기 일을 똑 부러지게 해내는 사람에게 끌립니다.',
+  '책임감 있고 반듯한 사람, 믿고 기댈 수 있는 사람에게 끌립니다.',
+  '따뜻하게 챙겨 주는 사람, 생각이 깊고 배울 점이 있는 사람에게 끌립니다.'
+];
+const LOVE_YEAR = [
+  '친구나 동료 같은 편한 관계가 연인으로 발전하기 쉽고, 한편으로는 연애에서 경쟁자가 생길 수 있습니다.',
+  '매력이 밖으로 드러나 고백이나 표현이 잘 통합니다. 먼저 다가가면 좋은 결과가 따르기 쉽습니다.',
+  '현실적인 만남이 많아지고, 남성에게는 이성 인연이 활발하게 들어옵니다.',
+  '가볍기보다 진지한 관계로 발전하기 좋고, 여성에게는 이성 인연이 활발하게 들어옵니다.',
+  '조용히 마음을 키우는 시기입니다. 소개나 지인을 통한 인연, 오래 알던 사람과의 인연이 좋습니다.'
+];
+const WEALTH_YEAR = [
+  '지출과 경쟁이 늘기 쉬운 해입니다. 돈을 빌려주거나 보증을 서는 일은 피하고, 큰 투자는 한 번 더 따져 보세요.',
+  '새 일이나 부업으로 수입의 씨앗을 뿌리기 좋은 해입니다. 재능을 돈으로 바꾸는 시도가 잘 통합니다.',
+  '수입과 거래의 기회가 늘어나는 해입니다. 들어온 돈의 일부는 바로 따로 묶어 두면 실속이 커집니다.',
+  '직장과 조직 안에서 평가가 오르며 수입이 따라오는 해입니다. 승진, 이직 협상에 유리합니다.',
+  '문서와 계약, 자격과 공부가 재물로 이어지는 해입니다. 당장의 돈보다 실력과 자산의 기반을 다지기 좋습니다.'
+];
+const WORK_FIT = [
+  '독립적으로 성과를 내는 일 — 자영업, 프리랜서, 영업, 스포츠·체육',
+  '말·글·기술로 결과물을 만드는 일 — 강의, 콘텐츠, 디자인, 요리, 개발',
+  '돈과 숫자, 흐름을 다루는 일 — 사업, 유통, 금융, 부동산, 무역',
+  '조직과 규칙 안에서 인정받는 일 — 공직, 대기업, 법률, 관리·행정',
+  '배우고 가르치고 돌보는 일 — 교육, 연구, 상담, 의료, 자격 전문직'
+];
+const MONEY_TIP = {
+  신강: '스스로 벌어들이는 힘이 강하니 수입원을 적극적으로 늘려도 좋습니다. 다만 한 곳에 몰아서 걸기보다 나눠서 운용하세요.',
+  신약: '체력과 에너지 관리가 곧 재물 관리입니다. 무리한 투자보다 안정적인 수입과 자동 저축으로 기반을 먼저 다지세요.',
+  중화: '버는 힘과 지키는 힘이 균형을 이루니, 계획을 세워 꾸준히 실행하면 결과가 따라옵니다.'
+};
+const SPOUSE_POS = {
+  0: '년주에 있어, 어릴 때부터 알던 사람이나 오래 알고 지낸 사람과 인연이 깊습니다.',
+  1: '월주에 있어, 사회생활 초반이나 일터·모임에서 배우자를 만나기 쉽습니다.',
+  3: '시주에 있어, 인연이 늦게 오더라도 늦게 만난 사람과 오래 해로하기 쉽습니다.'
+};
+const CHILD_PALACE = [
+  '자녀가 독립심과 자기 주장이 강하게 자랍니다. 친구 같은 부모가 되어 줄 때 관계가 가장 좋아집니다.',
+  '자녀가 재능과 끼가 많고 표현력이 좋습니다. 하고 싶은 것을 지지해 주면 크게 성장합니다.',
+  '자녀가 현실 감각과 생활력이 좋습니다. 경제 관념을 일찍 가르쳐 주면 큰 힘이 됩니다.',
+  '자녀가 반듯하고 책임감이 강합니다. 규칙으로 누르기보다 칭찬으로 이끌어 주세요.',
+  '자녀가 생각이 깊고 배움을 좋아합니다. 자녀와 정서적으로 가깝고 노년에 자녀 덕을 보기 쉽습니다.'
+];
+const MARRY_TIP = [
+  '서로의 영역과 자존심을 존중하고, 중요한 결정은 꼭 함께 내리세요.',
+  '표현은 큰 장점이지만 잔소리로 들리지 않게, 칭찬을 먼저 건네세요.',
+  '돈 관리 방식을 결혼 전에 미리 맞춰 두면 다툴 일이 크게 줄어듭니다.',
+  '역할 분담을 분명히 하되, 서로에게 너무 높은 기대를 걸지 않도록 하세요.',
+  '받는 만큼 돌려주는 마음이 중요합니다. 고마움을 자주 말로 표현하세요.'
+];
+
 function fortuneHtml(r, a, male, dw, age){
   const [yp, mp, dp, hp] = r.pillars;
   const g = a.gcnt;
   const used = r.noTime ? [yp, mp, dp] : r.pillars;
-  const cy = new Date().getFullYear(), Y0 = ganOf(cy);
-  const yS = tenGod(a.dmI, Y0.s).g, yB = tenGod(a.dmI, mainQi(Y0.b)).g;
-  const inYear = grp => yS === grp || yB === grp;
+  const cy = new Date().getFullYear();
+  const Y0 = ganOf(cy), Y1 = ganOf(cy + 1);
+  const gOf = s => tenGod(a.dmI, s).g;
+  const inYear = (Y, grp) => gOf(Y.s) === grp || gOf(mainQi(Y.b)) === grp;
   const cur = dw.list.find(x => age >= x.age && age < x.age + 10);
-  const inDw = grp => !!cur && (tenGod(a.dmI, cur.s).g === grp || tenGod(a.dmI, mainQi(cur.b)).g === grp);
-  const spouse = male ? 2 : 3;               // 남자: 재성, 여자: 관성이 이성·배우자
-  const spName = male ? '재성' : '관성';
+  const inDw = grp => !!cur && (gOf(cur.s) === grp || gOf(mainQi(cur.b)) === grp);
+  const spouse = male ? 2 : 3, spName = male ? '재성' : '관성';
+  const childG = male ? 3 : 1, childName = male ? '관성' : '식상';
   const sp = g[spouse];
-
-  // ---- 재물운 ----
-  let w = 3; const wt = [];
-  if (g[2] === 0){ w--; wt.push('원국에 재성이 없어 돈 자체를 좇기보다 실력과 이름을 먼저 쌓을 때 재물이 뒤따라옵니다.'); }
-  else if (g[2] >= 3){
-    wt.push('재성이 많아 돈의 흐름에 밝고 기회를 잘 잡지만, 버는 만큼 새는 돈도 많을 수 있습니다.');
-    if (a.strength === '신약'){ w--; wt.push('나의 힘이 약한 편이라 큰돈을 한 번에 쥐기보다 나눠서 관리하는 쪽이 안전합니다.'); } else w++;
-  } else { w++; wt.push('재성이 알맞게 자리해 현실 감각과 돈 관리가 균형을 이룹니다.'); }
-  if (g[1] >= 1 && g[2] >= 1){ w++; wt.push('식상이 재성을 살려 주는 구조라 재능과 기술이 그대로 수입으로 이어지기 쉽습니다.'); }
-  if (g[0] >= 3 && g[2] >= 1){ w--; wt.push('비겁이 많아 동업이나 돈거래에서 내 몫을 지키는 데 신경 써야 합니다.'); }
-  if (inYear(2) || inDw(2)) w++;
-  const wYear = inYear(2) ? '재성이 들어오는 해라 수입과 거래의 기회가 늘어납니다.'
-    : inYear(1) ? '식상의 해라 새 일이나 부업으로 수입의 씨앗을 뿌리기 좋습니다.'
-    : inYear(0) ? '비겁의 해라 지출과 경쟁이 늘기 쉬우니 큰 투자는 신중하게 결정하세요.'
-    : '재물보다 다른 주제가 앞서는 해라, 확장보다 지키고 관리하는 데 집중하는 편이 좋습니다.';
+  const yl = (Y, t) => `<div><b>${Y === Y0 ? cy : cy + 1}년 ${STEMS[Y.s][1]}${BRANCHES[Y.b][1]}</b> ${t}</div>`;
 
   // ---- 연애운 ----
   let l = 3; const lt = [];
+  lt.push(['연애 스타일', LOVE_STYLE[a.dmI]]);
+  lt.push(['끌리는 사람', IDEAL[gOf(mainQi(dp.b))]]);
   const dh = [DOHWA[yp.b], DOHWA[dp.b]];
-  if (used.some(p => dh.includes(p.b))){ l++; lt.push('원국에 도화(桃花)가 있어 사람을 끄는 매력이 있고 이성의 관심을 자주 받습니다.'); }
-  if (sp === 0){ l--; lt.push(`${spName}(${male ? '남자' : '여자'}에게 이성을 뜻함)이 드러나지 않아 연애보다 일과 자기 생활에 먼저 마음이 가는 편입니다.`); }
-  else if (sp >= 3) lt.push('이성을 뜻하는 기운이 많아 인연은 많지만, 그만큼 선택의 고민도 많을 수 있습니다.');
-  else { l++; lt.push('이성을 뜻하는 기운이 알맞게 자리해 억지로 찾지 않아도 인연이 자연스럽게 찾아옵니다.'); }
-  if (!male && g[1] >= 3) lt.push('식상이 강해 연애에서도 표현이 분명하고 상대를 보는 기준이 높은 편입니다.');
-  if (male && g[0] >= 3) lt.push('비겁이 강해 연애에서도 주도권을 쥐려는 경향이 있으니 상대의 속도에 맞춰 주세요.');
-  const yDohwa = dh.includes(Y0.b), yHe = isHe(Y0.b, dp.b) || isSanhe(Y0.b, dp.b);
-  let lYear;
-  if (inYear(spouse) || yDohwa || yHe){
-    l++;
-    const why = [inYear(spouse) ? '이성을 뜻하는 기운' : '', yDohwa ? '도화' : '', yHe ? '일지와의 합' : ''].filter(Boolean).join(', ');
-    lYear = `${why}${josa(why, '이', '가')} 들어와 새로운 인연을 만나기 좋은 해입니다.`;
-  } else if (isChong(Y0.b, dp.b)){ l--; lYear = '올해 지지가 일지와 충이라 연인 사이에 다툼이나 거리감이 생기기 쉽습니다. 대화를 자주 나누세요.'; }
-  else lYear = '평이한 흐름입니다. 소개나 모임처럼 만남의 자리를 직접 만드는 것이 좋습니다.';
+  const notes = [];
+  if (used.some(p => dh.includes(p.b))){ l++; notes.push('원국에 도화(桃花)가 있어 사람을 끄는 매력이 있고 이성의 관심을 자주 받습니다.'); }
+  if (sp === 0){ l--; notes.push(`${spName}(${male ? '남자' : '여자'}에게 이성을 뜻함)이 드러나지 않아 연애보다 일과 자기 생활에 먼저 마음이 가는 편입니다. 억지로 찾기보다 관심사가 같은 모임에서 인연을 만나는 쪽이 잘 맞습니다.`); }
+  else if (sp >= 3) notes.push('이성을 뜻하는 기운이 많아 인연은 많지만, 그만큼 선택의 고민도 많을 수 있습니다. 서두르지 말고 충분히 겪어 본 뒤 마음을 정하세요.');
+  else { l++; notes.push('이성을 뜻하는 기운이 알맞게 자리해 억지로 찾지 않아도 인연이 자연스럽게 찾아옵니다.'); }
+  if (!male && g[1] >= 3) notes.push('식상이 강해 연애에서도 표현이 분명하고 상대를 보는 기준이 높은 편입니다.');
+  if (male && g[0] >= 3) notes.push('비겁이 강해 연애에서도 주도권을 쥐려는 경향이 있으니 상대의 속도에 맞춰 주세요.');
+  lt.push(['나의 이성운', notes.join(' ')]);
+  const loveYear = Y => {
+    const why = [];
+    if (inYear(Y, spouse)) why.push('이성을 뜻하는 기운');
+    if (dh.includes(Y.b)) why.push('도화');
+    if (isHe(Y.b, dp.b) || isSanhe(Y.b, dp.b)) why.push('일지와의 합');
+    if (isChong(Y.b, dp.b)) return '지지가 일지와 충이라 연인 사이에 다툼이나 거리감이 생기기 쉽습니다. 감정이 격해질 때는 하루 묵혀 두고 대화하세요.';
+    if (why.length){ const w = why.join(', '); return `${w}${josa(w, '이', '가')} 들어와 새로운 인연을 만나기 좋은 해입니다. ${LOVE_YEAR[gOf(Y.s)]}`; }
+    return LOVE_YEAR[gOf(Y.s)];
+  };
+  if (inYear(Y0, spouse) || dh.includes(Y0.b) || isHe(Y0.b, dp.b)) l++;
+  if (isChong(Y0.b, dp.b)) l--;
+
+  // ---- 재물운 ----
+  let w = 3; const wt = [];
+  // 정재·편재 구분
+  let jeong = 0, pyeon = 0;
+  [yp.s, mp.s, ...(r.noTime ? [] : [hp.s]), ...used.map(p => mainQi(p.b))].forEach(s => {
+    const t = tenGod(a.dmI, s); if (t.g === 2) t.name === '정재' ? jeong++ : pyeon++;
+  });
+  let wtype;
+  if (g[2] === 0){ w--; wtype = '원국에 재성이 없어 돈 자체를 좇기보다 실력과 이름을 먼저 쌓을 때 재물이 뒤따라오는 타입입니다. 전문성을 키우는 데 투자하는 것이 가장 확실한 재테크입니다.'; }
+  else if (jeong > pyeon) wtype = '정재가 중심이라 월급, 저축, 꾸준한 수입처럼 안정적인 방식으로 재산을 쌓는 데 강합니다. 큰 한 방보다 복리처럼 차곡차곡 불리는 방식이 맞습니다.';
+  else if (pyeon > jeong) wtype = '편재가 중심이라 사업, 투자, 영업처럼 흐름을 타는 돈에 감각이 있습니다. 기회를 잘 잡는 만큼 나가는 돈도 크니 목돈은 따로 묶어 두세요.';
+  else wtype = '정재와 편재가 함께 있어 안정적인 수입과 기회성 수입을 모두 노릴 수 있습니다. 본업을 단단히 하면서 부수입을 곁들이는 구조가 잘 맞습니다.';
+  wt.push(['돈 버는 방식', wtype]);
+  const wnotes = [];
+  if (g[2] >= 3){
+    wnotes.push('재성이 많아 돈의 흐름에 밝지만, 버는 만큼 새는 돈도 많을 수 있습니다.');
+    if (a.strength === '신약'){ w--; wnotes.push('나의 힘이 약한 편이라 큰돈을 한 번에 쥐기보다 나눠서 관리하는 것이 안전합니다.'); } else w++;
+  } else if (g[2] >= 1){ w++; wnotes.push('재성이 알맞게 자리해 현실 감각과 돈 관리가 균형을 이룹니다.'); }
+  if (g[1] >= 1 && g[2] >= 1){ w++; wnotes.push('식상이 재성을 살려 주는 구조라 재능과 기술이 그대로 수입으로 이어지기 쉽습니다.'); }
+  if (g[0] >= 3 && g[2] >= 1){ w--; wnotes.push('비겁이 많아 동업이나 돈거래에서 내 몫을 지키는 데 신경 써야 합니다.'); }
+  wnotes.push(MONEY_TIP[a.strength]);
+  wt.push(['재물 관리', wnotes.join(' ')]);
+  const maxG = g.indexOf(Math.max(...g));
+  wt.push(['잘 맞는 일', WORK_FIT[maxG] + (maxG !== 2 && g[2] >= 1 ? ' / 재성이 있어 ' + WORK_FIT[2].split(' — ')[1] + ' 쪽도 어울립니다.' : '')]);
+  if (inYear(Y0, 2) || inDw(2)) w++;
 
   // ---- 결혼운 ----
   let m = 3; const mt = [];
   const pal = tenGod(a.dmI, mainQi(dp.b));
-  mt.push(`배우자 자리(일지)에 <b>${pal.name}</b>${josa(pal.name, '이', '가')} 있습니다. ${PALACE_TEXT[pal.g]}`);
+  mt.push(['배우자 자리', `일지에 <b>${pal.name}</b>${josa(pal.name, '이', '가')} 있습니다. ${PALACE_TEXT[pal.g]}`]);
+  const mnotes = [];
   const others = used.filter((_, i) => i !== 2).map(p => p.b);
-  if (others.some(b => isChong(b, dp.b))){ m--; mt.push('일지가 원국의 다른 글자와 충을 이루어, 결혼 생활에서 생활 방식 차이를 맞춰 가는 노력이 필요합니다.'); }
-  if (others.some(b => isHe(b, dp.b))){ m++; mt.push('일지가 다른 글자와 합을 이루어 가정을 안정적으로 지키려는 마음이 강합니다.'); }
-  if (sp === 0){ m--; mt.push(`배우자를 뜻하는 ${spName}이 약해 결혼은 서두르기보다 조금 늦게 하는 편이 잘 맞을 수 있습니다.`); }
+  if (others.some(b => isChong(b, dp.b))){ m--; mnotes.push('일지가 원국의 다른 글자와 충을 이루어, 결혼 생활에서 생활 방식 차이를 맞춰 가는 노력이 필요합니다.'); }
+  if (others.some(b => isHe(b, dp.b))){ m++; mnotes.push('일지가 다른 글자와 합을 이루어 가정을 안정적으로 지키려는 마음이 강합니다.'); }
+  if (sp === 0){ m--; mnotes.push(`배우자를 뜻하는 ${spName}이 약해 결혼은 서두르기보다 조금 늦게 하는 편이 잘 맞을 수 있습니다.`); }
   else if (sp <= 2) m++;
-  else mt.push('배우자를 뜻하는 기운이 많아 인연이 여럿 겹칠 수 있으니, 결정은 충분히 겪어 본 뒤에 하세요.');
+  else mnotes.push('배우자를 뜻하는 기운이 많아 인연이 여럿 겹칠 수 있으니, 결정은 충분히 겪어 본 뒤에 하세요.');
+  // 배우자성의 위치
+  const posIdx = [0, 1, 3].filter(i => !(i === 3 && r.noTime)).find(i => gOf(r.pillars[i].s) === spouse || gOf(mainQi(r.pillars[i].b)) === spouse);
+  if (posIdx !== undefined) mnotes.push(`배우자를 뜻하는 ${spName}이 ${SPOUSE_POS[posIdx]}`);
+  if (mnotes.length) mt.push(['결혼 흐름', mnotes.join(' ')]);
+  mt.push(['화목의 열쇠', MARRY_TIP[pal.g]]);
   const years = [];
   for (let Y = cy; Y < cy + 10 && years.length < 3; Y++){
     const G = ganOf(Y);
-    if (tenGod(a.dmI, G.s).g === spouse || isHe(G.b, dp.b)) years.push(`${Y}년(${STEMS[G.s][1]}${BRANCHES[G.b][1]})`);
+    if (gOf(G.s) === spouse || isHe(G.b, dp.b)) years.push(`${Y}년(${STEMS[G.s][1]}${BRANCHES[G.b][1]})`);
   }
   const mYear = years.length ? `앞으로 10년 중 결혼 인연이 들어오기 쉬운 해는 <b>${years.join(', ')}</b>입니다.` : '앞으로 10년 안에 뚜렷한 결혼 시기 신호는 약한 편이라, 시기보다 사람을 보고 결정하는 것이 좋습니다.';
 
-  const box = (icon, title, n, texts, yearLabel, yearText) => `
+  // ---- 자녀운 ----
+  let c = 3; const ct = [];
+  const cc = g[childG];
+  if (cc === 0){ c--; ct.push(['자녀 인연', `자녀를 뜻하는 ${childName}이 원국에 드러나지 않습니다. 자녀 인연이 늦게 오거나 한동안 자기 일에 집중하는 시기가 길 수 있습니다. 대운이나 세운에서 이 기운이 들어올 때 인연이 맺어지기 쉽습니다.`]); }
+  else if (cc <= 2){ c++; ct.push(['자녀 인연', `자녀를 뜻하는 ${childName}이 알맞게 자리해 자녀와의 인연이 무난하고 정이 깊습니다.`]); }
+  else ct.push(['자녀 인연', `자녀를 뜻하는 ${childName}이 많아 자녀에 대한 관심과 애정이 큽니다. 기대가 간섭이 되지 않도록 자녀의 속도를 존중해 주세요.`]);
+  if (r.noTime) ct.push(['자녀궁', '출생 시간을 몰라 자녀 자리(시주)는 보지 못했습니다. 시간을 알면 자녀의 성향까지 볼 수 있습니다.']);
+  else {
+    const hg = gOf(mainQi(hp.b)), sg = gOf(hp.s);
+    let txt = `자녀 자리인 시주에 <b>${tenGod(a.dmI, hp.s).name}·${tenGod(a.dmI, mainQi(hp.b)).name}</b>이 있습니다. ${CHILD_PALACE[hg]}`;
+    if (sg === childG || hg === childG){ c++; txt += ' 자녀를 뜻하는 기운이 자녀 자리에 앉아 있어 자녀 복이 좋은 편입니다.'; }
+    ct.push(['자녀궁', txt]);
+    if (isHe(hp.b, dp.b) || isSanhe(hp.b, dp.b)){ c++; ct.push(['가족 관계', '자녀 자리와 배우자 자리가 합을 이루어 가족이 화목하고, 자녀가 부부 사이를 단단히 이어 줍니다.']); }
+    else if (isChong(hp.b, dp.b)){ c--; ct.push(['가족 관계', '자녀 자리와 배우자 자리가 충을 이루어 자녀 문제로 부부 의견이 갈리기 쉽습니다. 양육 방식을 미리 맞춰 두면 큰 도움이 됩니다.']); }
+  }
+  if (!male && g[4] >= 3){ c--; ct.push(['주의할 점', '인성이 식상을 누르는 구조라 자녀 걱정이 많아질 수 있습니다. 믿고 맡기는 연습이 자녀를 더 크게 키웁니다.']); }
+  if (male && g[1] >= 3){ c--; ct.push(['주의할 점', '식상이 관성을 누르는 구조라 자녀와 의견이 부딪치기 쉽습니다. 먼저 들어 주는 자세가 관계를 부드럽게 합니다.']); }
+  const kids = [];
+  for (let Y = cy; Y < cy + 10 && kids.length < 3; Y++){
+    const G = ganOf(Y);
+    if (gOf(G.s) === childG || (!r.noTime && isHe(G.b, hp.b))) kids.push(`${Y}년(${STEMS[G.s][1]}${BRANCHES[G.b][1]})`);
+  }
+  const cYear = kids.length ? `앞으로 10년 중 자녀와 관련된 기쁜 소식이나 새 인연이 들기 쉬운 해는 <b>${kids.join(', ')}</b>입니다.` : '앞으로 10년 안에 자녀 관련 신호가 두드러지는 해는 적은 편입니다.';
+
+  const box = (icon, title, n, items, foot) => `
     <div class="fbox">
       <div class="fhead"><span>${icon} ${title}</span><span class="stars" aria-label="5점 만점에 ${Math.max(1, Math.min(5, n))}점">${stars(n)}</span></div>
-      ${texts.map(t => `<div class="txt">${t}</div>`).join('')}
-      <div class="fyear"><b>${yearLabel}</b> ${yearText}</div>
+      ${items.map(([h, t]) => `<div class="fsub">${h}</div><div class="txt">${t}</div>`).join('')}
+      <div class="fyear">${foot}</div>
     </div>`;
   return `
-    <h2>연애 · 재물 · 결혼운</h2>
-    ${box('💕', '연애운', l, lt, cy + '년', lYear)}
-    ${box('💰', '재물운', w, wt, cy + '년', wYear)}
-    ${box('💍', '결혼운', m, mt, '시기', mYear)}
-    <div class="note">별점은 원국과 올해·현재 대운의 흐름을 함께 본 간이 판정입니다. 남자는 재성, 여자는 관성을 이성·배우자의 기운으로 봅니다.</div>`;
+    <h2>연애 · 재물 · 결혼 · 자녀운</h2>
+    ${box('💕', '연애운', l, lt, yl(Y0, loveYear(Y0)) + yl(Y1, loveYear(Y1)))}
+    ${box('💰', '재물운', w, wt, yl(Y0, WEALTH_YEAR[gOf(Y0.s)]) + yl(Y1, WEALTH_YEAR[gOf(Y1.s)]))}
+    ${box('💍', '결혼운', m, mt, `<b>결혼 시기</b> ${mYear}`)}
+    ${box('👶', '자녀운', c, ct, `<b>자녀 시기</b> ${cYear}`)}
+    <div class="note">별점은 원국과 올해·현재 대운의 흐름을 함께 본 간이 판정입니다. 남자는 재성을 이성·배우자, 관성을 자녀로 보고, 여자는 관성을 이성·배우자, 식상을 자녀로 봅니다.</div>`;
+}
+
+// ===== 부족한 기운 · 채우는 법 =====
+const EL_HAN = {목:'木', 화:'火', 토:'土', 금:'金', 수:'水'};
+const EL_FILL = {
+  목: {lack: '시작하는 힘과 성장 욕구가 약해지기 쉽습니다. 새 일을 벌이기 전에 망설임이 길고, 계획은 있어도 첫발을 떼는 데 시간이 걸립니다. 유연함이 부족하면 마음이 쉽게 굳기도 합니다.',
+       color: '초록, 청록, 연두', dir: '동쪽', season: '봄', num: '3, 8', taste: '신맛 · 푸른 채소, 나물, 새싹, 녹차', act: '숲길 산책, 식물 키우기, 아침 운동, 스트레칭, 새로운 배움 시작하기', item: '나무 소품, 원목 가구, 화분, 초록색 지갑·폰케이스', field: '교육, 기획, 출판, 디자인, 환경·조경', time: '아침 (5~9시)'},
+  화: {lack: '열정과 표현력이 약해지기 쉽습니다. 생각은 많은데 밖으로 드러내지 못해 실력만큼 인정받지 못하고, 기분이 가라앉거나 의욕이 쉽게 꺼지기도 합니다.',
+       color: '빨강, 주황, 분홍, 보라', dir: '남쪽', season: '여름', num: '2, 7', taste: '쓴맛 · 붉은 과일, 토마토, 구운 요리', act: '햇볕 쬐며 걷기, 유산소 운동, 공연·전시 관람, 사람 많은 모임 나가기, SNS로 나를 표현하기', item: '따뜻한 조명, 캔들, 붉은 계열 소품·옷', field: '방송, 마케팅, 예술, 강연, IT·전자', time: '한낮 (11~13시)'},
+  토: {lack: '중심을 잡는 힘이 약해지기 쉽습니다. 생활 리듬이 쉽게 흐트러지고, 결정이 자주 바뀌거나 믿고 기댈 곳이 없다고 느끼기도 합니다. 신용과 꾸준함을 의식적으로 챙겨야 합니다.',
+       color: '노랑, 베이지, 갈색, 황토색', dir: '중앙 (집과 생활 터전)', season: '환절기', num: '5, 10', taste: '단맛 · 고구마, 호박, 잡곡, 꿀', act: '규칙적인 생활 루틴, 텃밭 가꾸기, 등산, 도자기·요리처럼 손으로 만드는 취미', item: '도자기, 흙·돌 소재 소품, 노란 계열 인테리어', field: '부동산, 중개, 상담, 관리·운영, 농업·식품', time: '환절기와 식사 시간 (규칙적인 식사)'},
+  금: {lack: '결단력과 마무리 힘이 약해지기 쉽습니다. 맺고 끊기가 어려워 일이 늘어지고, 원칙을 세워도 지키기 힘들 수 있습니다. 정리정돈이 운을 바꾸는 가장 쉬운 방법입니다.',
+       color: '흰색, 은색, 금색, 회색', dir: '서쪽', season: '가을', num: '4, 9', taste: '매운맛 · 무, 배, 도라지, 견과류', act: '정리정돈, 근력 운동, 악기 연주, 계획표 쓰고 지키기, 가을 산행', item: '금속 액세서리, 시계, 흰색 계열 옷, 깔끔한 수납', field: '금융, 법률, 엔지니어링, 의료기기, 품질·감사', time: '저녁 (17~19시)'},
+  수: {lack: '유연함과 깊이 생각하는 힘이 약해지기 쉽습니다. 쉬지 못하고 달리다 지치거나, 융통성이 부족해 막힌 길에서 돌아가는 법을 놓치기도 합니다. 충분한 휴식이 곧 운을 채우는 방법입니다.',
+       color: '검정, 남색, 짙은 파랑', dir: '북쪽', season: '겨울', num: '1, 6', taste: '짠맛 · 해산물, 검은콩, 미역, 김', act: '물가 산책, 수영, 반신욕, 독서, 명상, 충분한 수면', item: '수족관·물 소품, 검정·남색 옷, 유리 소재', field: '무역, 유통, 연구, 여행·물류, 상담·심리', time: '밤 (21~1시)'}
+};
+const EL_EXCESS = {
+  목: '목이 많아 고집과 욕심이 앞서기 쉽습니다. 금(정리·결단)의 기운으로 다듬고, 화(표현)로 에너지를 흘려보내세요.',
+  화: '화가 많아 성급하고 감정이 쉽게 달아오릅니다. 수(휴식·명상)의 기운으로 식히고, 토(루틴)로 안정시키세요.',
+  토: '토가 많아 생각이 무겁고 변화를 꺼립니다. 목(새로운 시작)의 기운으로 흔들어 주고, 금(정리)으로 덜어내세요.',
+  금: '금이 많아 날카롭고 스스로를 몰아붙입니다. 화(따뜻함·표현)의 기운으로 녹이고, 수(휴식)로 흘려보내세요.',
+  수: '수가 많아 생각과 걱정이 깊어집니다. 토(규칙적인 생활)의 기운으로 둑을 쌓고, 목(활동)으로 에너지를 쓰세요.'
+};
+
+function lackHtml(a){
+  const dmE = Math.floor(a.dmI / 2);
+  const E = i => EL_ORDER[(i + 5) % 5];
+  // 간이 용신: 신약이면 나를 돕는 인성·비겁, 신강이면 힘을 빼 주는 식상·재성·관성 중 가장 적은 오행
+  const cands = a.strength === '신약' ? [E(dmE + 4), E(dmE)] : a.strength === '신강' ? [E(dmE + 1), E(dmE + 2), E(dmE + 3)] : EL_ORDER;
+  const yong = cands.reduce((b, e) => a.cnt[e] < a.cnt[b] ? e : b, cands[0]);
+  const missing = EL_ORDER.filter(e => a.cnt[e] === 0);
+  const weak = EL_ORDER.filter(e => a.cnt[e] === 1);
+  const rec = [...new Set([yong, ...missing, ...weak])].slice(0, 3);
+  const excess = EL_ORDER.filter(e => a.cnt[e] >= 4);
+  const F = EL_FILL[yong];
+  const why = a.strength === '신약' ? '나의 힘이 약한 편이라, 나를 살려 주는 기운' : a.strength === '신강' ? '나의 힘이 강한 편이라, 넘치는 힘을 잘 쓰게 해 주는 기운' : '균형을 더 단단하게 해 주는 기운';
+  const chip = (k, v) => `<div class="fc"><span>${k}</span>${v}</div>`;
+  const card = e => {
+    const f = EL_FILL[e];
+    const tag = e === yong ? '<span class="lg t-good">가장 도움 되는 기운</span>' : a.cnt[e] === 0 ? '<span class="lg t-bad">없음</span>' : '<span class="lg t-mid">약함</span>';
+    return `<div class="fill-card" style="--ec:${EL_COLOR[e]}">
+      <div class="fch"><span class="fce">${EL_HAN[e]}</span><b>${e} 기운</b> · ${a.cnt[e]}개 ${tag}</div>
+      <div class="txt">${a.cnt[e] <= 1 ? f.lack : `${EL_TEXT[e][0]}의 기운으로, 지금의 나에게 힘을 보태 줍니다.`}</div>
+      <div class="fgrid">
+        ${chip('🎨 색', f.color)}${chip('🧭 방향', f.dir)}${chip('🔢 숫자', f.num)}${chip('🌿 계절', f.season)}
+        ${chip('🍽️ 맛·음식', f.taste)}${chip('⏰ 시간', f.time)}
+        ${chip('🏃 활동', f.act)}${chip('🪴 소품', f.item)}${chip('💼 어울리는 분야', f.field)}
+      </div>
+    </div>`;
+  };
+  return `
+    <h2>부족한 기운 · 채우는 법</h2>
+    <div class="lucky">
+      <div><span>행운의 색</span><b>${F.color.split(', ')[0]}</b></div>
+      <div><span>행운의 숫자</span><b>${F.num}</b></div>
+      <div><span>행운의 방향</span><b>${F.dir.split(' ')[0]}</b></div>
+    </div>
+    <div class="txt">${why}은 <b style="color:${EL_COLOR[yong]}">${yong}(${EL_HAN[yong]})</b>입니다.
+      ${missing.length ? `원국에 <b>${missing.join('·')}</b> 기운이 없어 이 부분을 생활 속에서 채워 주면 좋습니다.` : weak.length ? `<b>${weak.join('·')}</b> 기운이 약한 편이라 함께 보완하면 좋습니다.` : '오행이 고르게 갖춰져 있어 크게 모자란 기운은 없습니다.'}</div>
+    ${rec.map(card).join('')}
+    ${excess.length ? `<div class="fsub">넘치는 기운 덜어내기</div>${excess.map(e => `<div class="txt"><b style="color:${EL_COLOR[e]}">${e}(${a.cnt[e]}개)</b> ${EL_EXCESS[e]}</div>`).join('')}` : ''}
+    <div class="note">도움 되는 기운은 신강·신약에 따라 고른 간이 용신입니다. 색·숫자·방향은 전통 오행 배속을 따른 생활 속 참고용입니다.</div>`;
 }
 
 // ===== 접기: h2 단위로 섹션을 묶어 펼치고 접을 수 있게 =====
@@ -1231,6 +1425,9 @@ function renderResult(r, male, y, mo, d, corr, calText, name){
     <h2>오행 분포</h2>
     ${bars}
     ${elNotes}
+
+    <hr>
+    ${lackHtml(a)}
 
     <hr>
     <h2>대운 (${dw.forward ? '순행' : '역행'} · 대운수 ${dw.start})</h2>
