@@ -266,6 +266,25 @@ h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-
 #btn{background:linear-gradient(135deg,#a06a33,#7a4c22);box-shadow:0 6px 16px rgba(138,90,43,.35);animation:glow 2.8s ease-in-out 1.6s infinite;font-weight:700;letter-spacing:1px}
 @keyframes glow{50%{box-shadow:0 6px 24px rgba(214,150,70,.7)}}
 @media (max-width:380px){.hero h1{font-size:32px}.hero-orbit{right:-70px}}
+/* 야자시 안내 */
+.jasi-help{margin:6px 0 2px;border:1px solid var(--line);border-radius:10px;background:#fffdf8}
+.jasi-help summary{cursor:pointer;padding:9px 12px;font-size:13px;font-weight:700;color:var(--accent);list-style:none}
+.jasi-help summary::-webkit-details-marker{display:none}
+.jasi-help summary span{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:1px}
+.jasi-help[open] summary{border-bottom:1px dashed var(--line)}
+.jh-body{padding:4px 12px 10px;animation:up .3s ease-out}
+.jh-body .txt{font-size:13px;line-height:1.7}
+.jh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}
+.jh-card{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;line-height:1.55;background:#fff}
+.jh-card span{display:block;color:var(--muted);font-size:11px}
+.jh-card p{margin:4px 0}.jh-card ul{margin:0;padding-left:15px}
+.jh-tab{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0}
+.jh-tab th,.jh-tab td{border:1px solid var(--line);padding:5px;text-align:center}
+.jh-tab th{background:#faf7f1}
+.jh-live{margin:6px 0}
+.jl-hint{font-size:12px;color:var(--muted);background:#f6f3ec;border-radius:8px;padding:7px 10px}
+.jl-on{font-size:13px;background:#fbf0ee;border:1px solid #efd3ce;border-radius:8px;padding:8px 10px;line-height:1.6}
+.jl-row{display:flex;gap:8px;align-items:baseline}.jl-row span{width:72px;color:var(--muted);font-size:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -337,7 +356,31 @@ h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-
       <label><input type="radio" name="jasi" value="ya" checked> 야자시 적용</label>
       <label><input type="radio" name="jasi" value="tong"> 통자시</label>
     </div>
-    <div class="note" style="margin-top:2px">야자시: 일주는 태어난 날 그대로, 시주만 다음 날 자시 · 통자시: 23시부터 다음 날로 봄</div>
+    <details class="jasi-help" id="jasiHelp">
+      <summary>ⓘ 야자시·통자시가 뭔가요? <span>밤 11시대 출생이라면 꼭 읽어 보세요</span></summary>
+      <div class="jh-body">
+        <div class="jh-live" id="jasiLive"></div>
+        <div class="txt"><b>자시(子時)</b>는 밤 11시부터 새벽 1시까지의 두 시간입니다. 사주에서는 자시가 하루의 시작인데, 이 자시가 <b>자정(0시)을 가운데 두고 양쪽에 걸쳐</b> 있어서 밤 11시대(23:00~23:59)에 태어난 사람의 <b>날짜(일주)</b>를 어느 날로 볼지 학파마다 의견이 갈립니다.</div>
+        <div class="jh-grid">
+          <div class="jh-card"><b>🌙 야자시 적용</b><span>(조자시·야자시 구분설)</span>
+            <p>밤 11시대는 아직 <b>오늘</b>로 봅니다.</p>
+            <ul><li>일주: 태어난 날 그대로</li><li>시주: 다음 날 일간을 기준으로 한 자시</li><li>새벽 0~1시는 '조자시'로 다음 날</li></ul></div>
+          <div class="jh-card"><b>☀️ 통자시</b><span>(자시 통합설)</span>
+            <p>자시 두 시간을 하나로 보아, <b>밤 11시부터 다음 날</b>이 시작된다고 봅니다.</p>
+            <ul><li>일주: 다음 날</li><li>시주: 다음 날의 자시</li><li>예전 역서와 전통 방식에 가깝습니다</li></ul></div>
+        </div>
+        <div class="fsub">예시 · 2000년 1월 1일 밤 11시 30분생</div>
+        <table class="jh-tab">
+          <tr><th></th><th>일주</th><th>시주</th></tr>
+          <tr><th>야자시</th><td>戊午 (1월 1일)</td><td>甲子</td></tr>
+          <tr><th>통자시</th><td>己未 (1월 2일)</td><td>甲子</td></tr>
+        </table>
+        <div class="txt">시주는 같지만 <b>일주가 달라집니다.</b> 일주의 천간(일간)은 '나'를 뜻하는 글자라서, 성격·십신·신살·궁합까지 풀이 전체가 바뀔 수 있습니다. 밤 11시대가 아닌 시간에 태어났다면 어느 쪽을 골라도 결과는 같습니다.</div>
+        <div class="fsub">어느 쪽을 골라야 하나요?</div>
+        <div class="txt">정답은 없습니다. 요즘 한국 명리학에서는 두 방식이 모두 쓰입니다. 두 가지로 각각 계산해 보고, 성격 풀이가 더 잘 맞는 쪽을 내 사주로 삼는 방법을 많이 씁니다. 다른 사주 앱과 결과가 다르다면 대개 이 설정 차이 때문입니다.</div>
+        <div class="txt">💡 <b>진태양시 보정</b>을 켜면 서울 기준으로 출생 시간이 약 32분 늦춰져 계산됩니다. 그래서 밤 11시 20분생은 보정 후 10시 48분, 즉 해시(亥時)가 되어 야자시 문제 자체가 사라지기도 합니다.</div>
+      </div>
+    </details>
 
     <label class="check"><input type="checkbox" id="corr"> 진태양시 보정 적용</label>
     <div id="lonWrap">
@@ -1954,6 +1997,24 @@ function runGung(){
 // 첫 화면 별 반짝임
 { const box = $('heroStars'); if (box) box.innerHTML = Array.from({length: 38}, () =>
   `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--d:${(2 + Math.random() * 3).toFixed(1)}s;--w:${(Math.random() * 3).toFixed(1)}s"></i>`).join(''); }
+// 야자시·통자시 미리 비교 (입력한 날짜·시간 기준)
+function updateJasiPreview(){
+  const box = $('jasiLive'); if (!box) return;
+  const y = +$('by').value, mo = +$('bm').value, d = +$('bd').value, tv = $('btime').value;
+  if (!y || !mo || !d || !tv || tv === 'unknown'){ box.innerHTML = '<div class="jl-hint">생년월일과 시간을 입력하면, 두 방식으로 계산한 일주를 여기서 바로 비교해 드려요.</div>'; return; }
+  const P = readPerson('');
+  if (typeof P === 'string') { box.innerHTML = ''; return; }
+  const corr = $('corr').checked, lon = parseFloat($('lon').value) || 127;
+  const a = saju(P.y, P.mo, P.d, P.h, P.mi, lon, corr, 'ya'), b = saju(P.y, P.mo, P.d, P.h, P.mi, lon, corr, 'tong');
+  const pr = p => STEMS[p.s][1] + BRANCHES[p.b][1];
+  if (!a.late){ box.innerHTML = `<div class="jl-hint">✅ 입력한 시간(${tv})은 ${corr ? '진태양시로 보정하면 ' : ''}밤 11시대가 아니라서 <b>어느 쪽을 골라도 결과가 같습니다.</b></div>`; return; }
+  box.innerHTML = `<div class="jl-on">⚠️ 입력한 시간은 <b>밤 11시대</b>라 방식에 따라 일주가 달라집니다.
+    <div class="jl-row"><span>🌙 야자시</span><b>일주 ${pr(a.pillars[2])}</b> · 시주 ${pr(a.pillars[3])}</div>
+    <div class="jl-row"><span>☀️ 통자시</span><b>일주 ${pr(b.pillars[2])}</b> · 시주 ${pr(b.pillars[3])}</div></div>`;
+}
+$('formCard').addEventListener('click', () => setTimeout(updateJasiPreview, 0));
+$('formCard').addEventListener('change', () => setTimeout(updateJasiPreview, 0));
+$('jasiHelp').addEventListener('toggle', updateJasiPreview);
 setupDatePicker(''); setupDatePicker('p');
 setupTimePicker(''); setupTimePicker('p');
 
