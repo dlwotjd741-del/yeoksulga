@@ -383,6 +383,14 @@ button{background:var(--btn);color:#f6eedc}
 .bk-nav button{background:#f3ead6;color:var(--btn)}
 .share .copy{background:#ece2cf;color:var(--ink)}
 input[type=radio],input[type=checkbox]{accent-color:var(--btn)}
+/* 팩폭 */
+.pk-list{margin:6px 0 4px;padding-left:22px}
+.pk-list li{font-size:15px;line-height:1.75;margin:6px 0;letter-spacing:-0.016em}
+.pk-list li::marker{color:var(--seal,#b3261e);font-weight:800}
+.pk-grid{display:grid;gap:8px;margin:8px 0}
+.pk-grid>div{border:1px solid var(--line);border-left:4px solid var(--seal,#b3261e);border-radius:8px;padding:10px 12px;background:#fffdf8;font-size:14px;line-height:1.7}
+.pk-grid span{display:block;font-weight:800;font-size:13px;margin-bottom:2px}
+.pk-why{display:inline-block;font-size:12.5px;padding:3px 8px;border-radius:6px;background:#fbf0ee;border:1px solid #efd3ce;margin:2px 4px 2px 0}
 /* 오늘의 운세 */
 .td-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
 .td-date{font-size:13px;color:var(--muted)}
@@ -1236,6 +1244,147 @@ async function drawCard(){
   c.fillStyle = '#2b2118'; c.font = `900 34px ${SERIF}`; c.fillText('역술가 이씨', W / 2, 1262);
   c.fillStyle = '#8a6a45'; c.font = `500 20px ${SANS}`; c.fillText('dlwotjd741-del.github.io/yeoksulga', W / 2, 1294);
   return await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
+}
+
+// ===== 팩폭 · 조심할 것 · 조심할 시기 =====
+const DM_HARD = [
+  "'내 말이 맞다'가 기본값입니다. 틀렸을 때 인정하는 속도가 늦어서 사람을 잃습니다.",
+  '모두에게 좋은 사람이 되려다 정작 내 편이 없습니다. 눈치 보는 시간에 내 기준부터 세우세요.',
+  '시작은 화려한데 끝이 흐립니다. 새 일을 벌이기 전에 벌여 놓은 일 목록부터 정리하세요.',
+  '서운한 걸 말 안 하고 쌓아 두다가 한 번에 터뜨립니다. 상대는 왜 화났는지도 모릅니다.',
+  "'원래 이래'라는 말로 변화를 피합니다. 버티는 것과 고여 있는 것은 다릅니다.",
+  '걱정은 많고 결정은 늦습니다. 완벽한 때를 기다리는 사이에 기회가 지나갑니다.',
+  '맞는 말을 아프게 합니다. 내용보다 말투 때문에 손해 보는 일이 훨씬 많습니다.',
+  '기준이 높은 게 아니라 까다로운 겁니다. 남에게도 나에게도 너무 박합니다.',
+  '생각은 큰데 실행은 늘 다음으로 미룹니다. 포부를 말하는 시간에 하나를 끝내세요.',
+  '혼자 상상하고 혼자 상처받습니다. 걱정의 대부분은 확인해 보면 사실이 아닙니다.'
+];
+const G_MANY = [
+  '돈이 모이는 구조가 아닙니다. 친구·형제와의 돈 거래, 보증, 동업은 웬만하면 하지 마세요.',
+  '말이 많고 직설적입니다. 한마디 덜 하면 반은 먹고 들어갑니다. 윗사람과 부딪치기 쉽습니다.',
+  '욕심에 비해 체력이 못 따라갑니다. 일을 너무 벌여서 결국 몸이 먼저 상합니다.',
+  '남의 평가에 지나치게 휘둘립니다. 스트레스를 안으로 삼키다 병이 됩니다.',
+  '생각과 준비만 하고 실행을 안 합니다. 누군가에게 기대는 습관을 끊어야 큽니다.'
+];
+const G_NONE = [
+  '남의 말에 쉽게 흔들리고 거절을 못 합니다. 그래서 정작 내 시간이 없습니다.',
+  '속마음을 말하지 않으면 아무도 모릅니다. 실력만큼 어필을 못 해서 손해 봅니다.',
+  '돈 감각이 약합니다. 통장을 나누고 지출을 기록하지 않으면 버는 만큼 새어 나갑니다.',
+  '규칙과 마감에 약합니다. 누가 정해 주지 않으면 끝까지 미룹니다.',
+  '쉬는 법을 모릅니다. 번아웃이 오고 나서야 멈춥니다.'
+];
+const ORGAN = {목: '간·담, 눈, 근육과 힘줄', 화: '심장·혈압, 혈액순환, 불면', 토: '위장·소화기, 입과 피부 트러블', 금: '폐·기관지, 대장, 비염과 피부', 수: '신장·방광, 허리와 뼈, 손발이 찬 증상'};
+const JEOL_RANGE = ['2/4~3/5', '3/6~4/4', '4/5~5/5', '5/6~6/5', '6/6~7/6', '7/7~8/7', '8/8~9/7', '9/8~10/7', '10/8~11/6', '11/7~12/6', '12/7~1/5', '1/6~2/3'];
+function riskOf(r, a, s, b){
+  const yong = yongOf(a), ki = EL_ORDER[(EL_ORDER.indexOf(yong) + 3) % 5];
+  const P = r.pillars, db = P[2].b, tg = tenGod(a.dmI, s);
+  let sc = 0; const why = [];
+  if (isChong(b, db)) { sc += 3; why.push('일지와 충 · 이사·이직·이별 같은 변동, 사고수'); }
+  else if (WONJIN.some(([x, y]) => (x === b && y === db) || (x === db && y === b))) { sc += 1; why.push('일지와 원진 · 가까운 사람과 꼬임'); }
+  if (isChong(b, P[1].b) || isChong(b, P[0].b)) { sc += 1; why.push('집안·직장 자리와 충 · 가족·조직 문제'); }
+  if (STEMS[s][2] === ki) { sc += 2; why.push(`나와 맞지 않는 ${ki} 기운 · 판단력과 컨디션 흔들림`); }
+  if (BRANCHES[b][2] === ki) sc += 1;
+  if (tg.name === '편관' && a.strength !== '신강') { sc += 2; why.push('칠살(편관) · 압박, 건강, 법적 문제'); }
+  if (tg.name === '겁재' && a.strength !== '신약') { sc += 1; why.push('겁재 · 돈 거래와 동업 손실'); }
+  if (tg.name === '상관' && a.gcnt[3] >= 2) { sc += 1; why.push('상관견관 · 윗사람·직장과 충돌, 구설'); }
+  if (STEMS[s][2] === yong) sc -= 2;
+  if (BRANCHES[b][2] === yong) sc -= 1;
+  if (isHe(b, db)) sc -= 1;
+  return {sc, why};
+}
+function hardHtml(r, a, male, dw, age, by){
+  const dm = a.dmI, g = a.gcnt, cy = new Date().getFullYear();
+  const SS = allSinsal(r, dm), ks = SS.list.map(x => x.k), has = k => ks.includes(k);
+  const db = r.pillars[2].b;
+  // 1) 팩폭
+  const hard = [DM_HARD[dm]];
+  hard.push(a.strength === '신강' ? "힘이 센 사주라 남의 조언을 잘 안 듣습니다. '내가 다 한다'다가 결국 혼자 짐을 집니다."
+          : a.strength === '신약' ? '기운이 약한 사주라 남 탓, 환경 탓이 늘기 쉽습니다. 체력이 곧 운이니 무리한 약속부터 줄이세요.'
+          : '균형 잡힌 사주지만 그만큼 뚜렷한 무기가 없어 보일 수 있습니다. 하나를 골라 깊게 파야 존재감이 생깁니다.');
+  g.forEach((n, i) => { if (n >= 3) hard.push(G_MANY[i]); });
+  g.forEach((n, i) => { if (n === 0) hard.push(G_NONE[i]); });
+  const ownChong = r.pillars.some((p, i) => i !== 2 && !(i === 3 && r.noTime) && isChong(p.b, db));
+  if (ownChong) hard.push('배우자 자리(일지)가 원국 안에서 충을 맞고 있습니다. 연애·결혼을 급하게 결정하면 후회합니다.');
+  if (has('도화살') || has('홍염살')) hard.push('이성에게 인기가 있는 만큼 구설도 따라옵니다. 애매한 관계는 처음부터 선을 그으세요.');
+  if (has('고신살') || has('과숙살')) hard.push('혼자가 편해서 사람을 밀어냅니다. 외로움은 성격이 아니라 습관입니다.');
+  if (has('원진살')) hard.push('가까운 사람과 이유 없이 꼬입니다. 감정 섞인 말은 하루 묵혔다 하세요.');
+  const hardList = hard.slice(0, 6);
+
+  // 2) 조심해야 할 것
+  const excess = EL_ORDER.filter(e => a.cnt[e] >= 4), missing = EL_ORDER.filter(e => a.cnt[e] === 0);
+  const hEls = [...excess, ...missing].slice(0, 2);
+  let health = hEls.length ? `${hEls.map(e => `<b>${ORGAN[e]}</b>(${e}${a.cnt[e] ? ' 과다' : ' 없음'})`).join(', ')} 쪽이 약해지기 쉽습니다.` : '크게 치우친 오행은 없지만, 과로가 쌓이면 가장 약한 곳부터 탈이 납니다.';
+  if (has('백호살') || has('양인살')) health += ' 백호·양인이 있어 <b>수술·사고·다침</b>에 특히 조심하세요.';
+  if (has('귀문관살')) health += ' 귀문관살이 있어 <b>신경 예민·불면</b>이 오기 쉽습니다.';
+  const money = g[0] >= 3 ? '보증, 돈 빌려주기, 동업은 하지 마세요. 내 돈이 남의 손을 거치면 돌아오지 않습니다.'
+              : g[2] === 0 ? '충동 지출이 가장 큰 적입니다. 큰돈은 하루 묵혔다가 쓰세요.'
+              : (g[2] >= 3 && a.strength === '신약') ? '감당 못 할 큰돈 욕심(재다신약)이 화근입니다. 빚내서 하는 투자는 피하세요.'
+              : '큰 결정은 혼자 하지 말고, 계약서는 꼭 두 번 읽으세요.';
+  const people = g[1] >= 3 ? '윗사람·상사와 말로 부딪치기 쉽습니다. 맞는 말이어도 타이밍을 보세요.'
+               : g[3] >= 3 ? '조직의 압박을 혼자 떠안습니다. 힘들다고 말하는 연습이 필요합니다.'
+               : has('원진살') ? '가까운 사람일수록 서운함이 쌓이기 쉽습니다. 오해는 그날 풀어야 합니다.'
+               : g[0] >= 3 ? '경쟁자와 자존심 싸움이 잦습니다. 이겨도 남는 게 없는 싸움은 피하세요.'
+               : '좋은 게 좋은 거라며 넘어가다 손해를 봅니다. 아닌 건 아니라고 말하세요.';
+  const spouse = male ? 2 : 3;
+  const love = ownChong ? '배우자 자리가 흔들리는 구조라, 만나자마자 결혼을 서두르는 건 위험합니다.'
+             : (has('도화살') || has('홍염살')) ? '썸과 연애의 경계가 흐려지기 쉽습니다. 애매한 관계가 가장 큰 리스크입니다.'
+             : g[spouse] === 0 ? '인연이 늦게 오거나 스스로 기회를 흘려보내기 쉽습니다. 소개와 모임을 일부러 늘리세요.'
+             : (has('고신살') || has('과숙살')) ? '혼자 있는 시간이 길어지면 관계에 무심해집니다. 연락은 내가 먼저 하세요.'
+             : '익숙해지면 표현을 멈춥니다. 연애 초반의 노력을 절반만 유지해도 오래갑니다.';
+
+  // 3) 조심할 시기: 앞으로 10년
+  const gj = (s, b) => `<span style="color:${EL_COLOR[STEMS[s][2]]}">${STEMS[s][1]}</span><span style="color:${EL_COLOR[BRANCHES[b][2]]}">${BRANCHES[b][1]}</span>`;
+  const years = [];
+  for (let Y = cy; Y < cy + 10; Y++){ const G = ganOf(Y), R = riskOf(r, a, G.s, G.b); years.push({Y, G, ...R}); }
+  const badY = years.filter(x => x.sc >= 3).sort((p, q) => q.sc - p.sc || p.Y - q.Y).slice(0, 3).sort((p, q) => p.Y - q.Y);
+  const goodY = years.filter(x => x.sc <= -2).slice(0, 2);
+  // 다가오는 12개월 (절기 기준)
+  const now = new Date(), Y0 = (now.getMonth() + 1 > 2 || (now.getMonth() === 1 && now.getDate() >= 4)) ? now.getFullYear() : now.getFullYear() - 1;
+  const mon = [];
+  for (const SY of [Y0, Y0 + 1]){
+    const ys = ganOf(SY).s, base = ((ys % 5) * 2 + 2) % 10;
+    for (let k = 0; k < 12; k++){
+      const [sm, sd] = JEOL_RANGE[k].split('~')[0].split('/').map(Number);
+      const startY = k >= 11 ? SY + 1 : SY, st = new Date(startY, sm - 1, sd);
+      const [em, ed] = JEOL_RANGE[k].split('~')[1].split('/').map(Number);
+      const en = new Date(k >= 10 ? SY + 1 : SY, em - 1, ed, 23, 59);
+      if (en < now) continue;
+      const s = (base + k) % 10, b = (2 + k) % 12;
+      mon.push({label: `${startY}년 ${JEOL_RANGE[k].replace('~', ' ~ ')}`, s, b, ...riskOf(r, a, s, b)});
+    }
+  }
+  const next12 = mon.slice(0, 12);
+  const badM = next12.filter(x => x.sc >= 3).sort((p, q) => q.sc - p.sc).slice(0, 3);
+  const badMs = next12.filter(x => badM.includes(x));
+  const goodM = next12.filter(x => x.sc <= -2).slice(0, 2);
+  // 대운 교운기
+  const cur = dw.list.findIndex(x => age >= x.age && age < x.age + 10);
+  const nx = dw.list[cur + 1] || dw.list.find(x => x.age > age);
+  let dwLine = '';
+  if (nx){
+    const yr = by + nx.age, R = riskOf(r, a, nx.s, nx.b);
+    dwLine = `<b>${yr}년 무렵(만 ${nx.age}세)</b> 대운이 ${gj(nx.s, nx.b)}로 바뀝니다. 대운이 바뀌는 해와 그 앞뒤 1년(교운기)은 생활이 크게 흔들리기 쉬우니 이직·이사·큰 투자는 신중하게 하세요.${R.sc >= 3 ? ` 특히 이번 대운은 ${R.why[0] ? R.why[0].split(' · ')[0] : '나와 맞지 않는 기운'}이 들어 있어 더 조심해야 합니다.` : ''}`;
+  }
+  const row = (t, s, b, why, cls) => `<div class="seun ${cls || ''}"><div class="yh">${t} ${gj(s, b)}</div><div class="txt">${why.length ? why.map(w => `<span class="pk-why">${w}</span>`).join('') : '전반적으로 무난한 흐름'}</div></div>`;
+
+  return `<div class="txt">듣기 좋은 말은 앞에서 충분히 했으니, 여기서는 <b>냉정하게</b> 말씀드립니다. 아프게 들려도 고치면 운이 바뀌는 부분들입니다.</div>
+    <div class="fsub">팩폭 · 고쳐야 운이 열리는 것</div>
+    <ol class="pk-list">${hardList.map(t => `<li>${t}</li>`).join('')}</ol>
+    <div class="fsub">조심해야 할 것</div>
+    <div class="pk-grid">
+      <div><span>🩺 건강</span>${health}</div>
+      <div><span>💸 돈</span>${money}</div>
+      <div><span>🤝 사람</span>${people}</div>
+      <div><span>💔 연애·결혼</span>${love}</div>
+    </div>
+    <div class="fsub">조심할 시기 · 앞으로 10년</div>
+    ${badY.length ? badY.map(x => row(`${x.Y}년${x.Y === cy ? ` (${cy + 1}년 입춘 전까지)` : ''}`, x.G.s, x.G.b, x.why, x.Y === cy ? 'now' : '')).join('') : '<div class="txt">앞으로 10년 안에 크게 부딪치는 해는 두드러지지 않습니다. 다만 아래 대운 교운기는 챙기세요.</div>'}
+    ${goodY.length ? `<div class="txt">반대로 <b>${goodY.map(x => x.Y + '년').join(', ')}</b>은 나에게 맞는 기운이 들어와 밀어붙여도 좋은 해입니다.</div>` : ''}
+    <div class="fsub">조심할 달 · 다가오는 12개월</div>
+    ${badMs.length ? badMs.map(x => row(x.label, x.s, x.b, x.why)).join('') : '<div class="txt">다가오는 12개월 중 특별히 부딪치는 달은 없습니다.</div>'}
+    ${goodM.length ? `<div class="txt">힘을 내기 좋은 때는 <b>${goodM.map(x => x.label).join(', ')}</b>입니다.</div>` : ''}
+    ${dwLine ? `<div class="fsub">인생 흐름이 바뀌는 때</div><div class="txt">${dwLine}</div>` : ''}
+    <div class="note">조심할 시기는 일지와의 충·원진, 나와 맞지 않는 기운(기신 ${EL_ORDER[(EL_ORDER.indexOf(yongOf(a)) + 3) % 5]}), 칠살·겁재 같은 십신으로 계산한 간이 판단입니다. 달은 절기(양력 날짜 기준 대략)로 나눴습니다. 재미로 참고하되, 조심해서 손해 볼 일은 없습니다.</div>`;
 }
 
 // 궁합 점수 (100점 만점)
@@ -2442,6 +2591,10 @@ function renderResult(r, male, y, mo, d, corr, calText, name){
     <div class="dw">${dwCells}</div>
     <div class="txt">${curText}</div>
     <div class="note">대운수는 출생부터 ${dw.forward ? '다음' : '지난'} 절입까지 ${dw.days.toFixed(1)}일 ÷ 3으로 계산했습니다. 나이는 만 나이 기준입니다.</div>
+
+    <hr>
+    <h2>팩폭 · 조심할 것</h2>
+    ${hardHtml(r, a, male, dw, age, y)}
 
     <hr>
     ${summaryPart}
